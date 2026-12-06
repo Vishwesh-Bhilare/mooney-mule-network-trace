@@ -131,7 +131,7 @@ Supabase hosted PostgreSQL (Session pooler via `DATABASE_URL` in git-ignored `.e
 
 PostgreSQL tables: `datasets`, `accounts`, `transactions`, `analyses`, `account_features`, `network_alerts`, `network_members`, `investigations`, `evidence`, `audit_logs`.
 
-Neo4j (local Docker via `docker-compose.yml`, `./run.sh neo4j-up`; Browser :7474, Bolt :7687) is an explicit, replace-per-dataset mirror loaded by `backend/app/core/load_neo4j.py` + `backend/app/services/graph_persistence.py` — from a CSV (+ optional pipeline analysis) or from Supabase by `dataset_id`/`analysis_id`. It is **not** dual-written on every API analysis yet.
+Neo4j (local Docker via `docker-compose.yml`, `./run.sh neo4j-up`; Browser :7474, Bolt :7687) is an explicit, replace-per-dataset mirror loaded by `backend/app/core/load_neo4j.py` + `backend/app/services/graph_persistence.py` — from a CSV (+ optional pipeline analysis) or from Supabase by `dataset_id`/`analysis_id`. It is also mirrored after every `POST /api/analysis/run` by a FastAPI background task (`main.py::_mirror_graph`, best-effort, failures logged); each run replaces that dataset's graph, so Neo4j holds only the latest analysis per dataset.
 
 Neo4j schema (dataset-scoped; uniqueness on `(dataset_id, account_id)` and `(dataset_id, analysis_id, network_id)`):
 
@@ -190,6 +190,9 @@ All routes are under `/api`; most take `analysis_id` as a query parameter. Stora
 | GET `/api/accounts/{id}/neighbors` | done | in/out neighbours |
 | GET `/api/paths` | done | bounded timestamp-aware path search (max 6 hops) |
 | GET `/api/alerts` | done | ranked accounts by risk |
+| GET `/api/graph/datasets`, `/alerts`, `/networks`, `/networks/{id}` | done | Neo4j-backed, take `dataset_id` |
+| GET `/api/graph/accounts/{id}/neighbors`, `/expand` | done | in/out counterparties; 1-3 hop expansion |
+| GET `/api/graph/paths`, `/cycles` | done | time-ordered path search (≤5 hops) and cycles via Cypher |
 | POST `/api/cases` | not built | |
 | GET `/api/cases/{id}/report` | not built | |
 

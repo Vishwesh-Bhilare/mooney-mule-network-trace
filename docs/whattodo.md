@@ -10,7 +10,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 
 ### Backend & persistence
 - [x] **PostgreSQL** persistence done (Supabase hosted Postgres via Session-pooler `DATABASE_URL` in local `.env` — the only database, no local Postgres; SQLAlchemy schema for `accounts`, `transactions`, `account_features`, `network_alerts`, `investigations`, `evidence`, `audit_logs` + `datasets`/`analyses`/`network_members`; uploads/analyses written via `DATABASE_URL`, API cache-miss reads rebuilt from PostgreSQL so ids survive restarts; in-memory fallback retained when the DB is down).
-- [x] **Neo4j graph load done** (deployment decided: **local Docker service for Neo4j only** — `docker-compose.yml`, `./run.sh neo4j-up|neo4j-load|neo4j-down`; Supabase stays the record of truth). Dataset-scoped schema `(:Account)-[:TRANSFER{transaction_id, amount, timestamp, t, channel}]->(:Account)` + `(:Account)-[:IN_NETWORK]->(:Network)` with TAMR risk props; explicit replace-per-dataset load from CSV or Supabase (`backend/app/core/load_neo4j.py`, `services/graph_persistence.py`); verified synthetic load 2,000 accounts / 40,637 transfers / 6 networks. NetworkX kept for batch/algorithm work. **Next:** serve graph queries from the API (paths/neighbours via Cypher) and consider dual-writing analyses to Neo4j.
+- [x] **Neo4j graph load done** (deployment decided: **local Docker service for Neo4j only** — `docker-compose.yml`, `./run.sh neo4j-up|neo4j-load|neo4j-down`; Supabase stays the record of truth). Dataset-scoped schema `(:Account)-[:TRANSFER{transaction_id, amount, timestamp, t, channel}]->(:Account)` + `(:Account)-[:IN_NETWORK]->(:Network)` with TAMR risk props; explicit replace-per-dataset load from CSV or Supabase (`backend/app/core/load_neo4j.py`, `services/graph_persistence.py`); verified synthetic load 2,000 accounts / 40,637 transfers / 6 networks. NetworkX kept for batch/algorithm work. **API graph queries + analysis dual-write done** (`/api/graph/*`, background mirror after `/api/analysis/run`, viewer expand/trace). **Next:** dedupe cycle rounds in `/api/graph/cycles`, keep per-analysis history in Neo4j (loader replaces per dataset), prune stale datasets.
 - [ ] Replace `create_all` schema creation with **Alembic migrations** before the schema changes further (initial migration = current 10-table schema in `backend/app/models/tables.py`).
 - [ ] `POST /api/cases` — create an investigation case from a network/alert.
 - [ ] `GET /api/cases/{id}/report` — generate an investigation report from stored evidence (accounts, paths, patterns, anomaly factors, risk components).
@@ -87,14 +87,14 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 |---|---|---|
 | Dev 1 | Graph algorithms | Snapshot comparison, temporal motifs, reduce false chains, AMLSim testing |
 | Dev 2 | ML & risk fusion | Multi-seed eval + CIs, LOF, chronological split, coefficient calibration, fingerprints |
-| Dev 3 | Backend & data | PostgreSQL ✅ done; Neo4j load ✅ done; next: cases/reports, Alembic, finish split of `main.py`, background jobs, API graph queries via Neo4j |
+| Dev 3 | Backend & data | PostgreSQL ✅ done; Neo4j load ✅ done; next: cases/reports, Alembic, finish split of `main.py`, background jobs |
 | Dev 4 | Frontend | Next.js app, five screens, Cytoscape explorer, Recharts |
 
 ---
 
 ## Demo-critical order (recommended)
 
-1. Cases + report endpoint first if the demo story needs the Investigation Workspace sooner; Neo4j API graph queries (paths/neighbours) alongside — local graph load is done (see P0 above), what remains is exposing Cypher-backed endpoints.
+1. Cases + report endpoint first if the demo story needs the Investigation Workspace sooner (Neo4j load, Cypher endpoints and dual-write are done — see P0 above).
 2. Frontend scaffold + Overview + Network Explorer against the real API.
 3. Cases + report endpoint (so the Investigation Workspace has something to show).
 4. Investigation Workspace + Model Evaluation screens.

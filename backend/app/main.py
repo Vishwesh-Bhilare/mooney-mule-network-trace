@@ -3,8 +3,8 @@
 Storage: PostgreSQL (Supabase, DATABASE_URL) is the record of truth for uploads
 and analysis results; an in-memory cache serves the current session and is
 the fallback when Postgres is unreachable. Neo4j (local Docker) mirrors the
-graph for graph queries — loaded explicitly via ./run.sh neo4j-load, not
-dual-written on every analysis yet.
+graph for graph queries — mirrored in a background task after every analysis
+run (best-effort) or loaded explicitly via ./run.sh neo4j-load.
 """
 from __future__ import annotations
 
@@ -13,12 +13,13 @@ import logging
 import uuid
 
 import pandas as pd
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from backend.app.core.database import SessionLocal, db_status, init_db
-from backend.app.core.graph_database import neo4j_status
+from backend.app.core.graph_database import get_driver, neo4j_status
+from backend.app.services.graph_persistence import load_graph
 from backend.app.api.graph import router as graph_router
 from backend.app.services import persistence
 from intelligence.ingestion.loader import ValidationError, normalise
@@ -127,8 +128,18 @@ async def upload(file: UploadFile = File(...)):
     return {"dataset_id": did, "validation": report}
 
 
+def _mirror_graph(dataset_id: str, analysis_id: str, tx, res) -> None:
+    """Background, best-effort Neo4j mirror (replace-per-dataset: latest analysis wins). Never fatal."""
+    try:
+        with get_driver() as driver:
+            c = load_graph(driver, dataset_id, tx, res=res, analysis_id=analysis_id)
+        logger.info("Neo4j mirrored dataset %s analysis %s: %s", dataset_id, analysis_id, c)
+    except Exception as exc:
+        logger.warning("Neo4j mirror failed (%s); PostgreSQL remains the record of truth", _short(exc))
+
+
 @app.post("/api/analysis/run")
-def run_analysis(req: RunRequest):
+def run_analysis(req: RunRequest, background: BackgroundTasks):
     d = _dataset(req.dataset_id)   # in-memory cache, else restored from PostgreSQL
     if not d:
         raise HTTPException(404, "unknown dataset_id")
@@ -136,7 +147,9 @@ def run_analysis(req: RunRequest):
     res = run_pipeline(d["tx"])
     ANALYSES[aid] = {"status": "done", "dataset_id": req.dataset_id, "res": res, "tx": d["tx"]}
     _persist(persistence.save_analysis, aid, req.dataset_id, res)
-    return {"analysis_id": aid, "status": "done", "networks": len(res["networks"])}
+    background.add_task(_mirror_graph, req.dataset_id, aid, d["tx"], res)
+    return {"analysis_id": aid, "dataset_id": req.dataset_id, "status": "done", "networks": len(res["networks"]),
+            "graph_mirror": "queued"}
 
 
 @app.get("/api/analysis/status/{aid}")

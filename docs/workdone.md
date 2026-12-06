@@ -1,6 +1,6 @@
 # TRACE — Work Done
 
-Status: **Milestone 1 complete** (end-to-end MVP pipeline working) + **PostgreSQL persistence complete** (Supabase hosted Postgres — record of truth; write + DB-backed reads after restart) + **Neo4j graph mirror complete** (local Docker; explicit load). Last updated: 2026-12-06.
+Status: **Milestone 1 complete** (end-to-end MVP pipeline working) + **PostgreSQL persistence complete** (Supabase hosted Postgres — record of truth; write + DB-backed reads after restart) + **Neo4j graph mirror complete** (local Docker; explicit load + background dual-write + Cypher API + viewer expand/trace). Last updated: 2026-12-06.
 
 The full story is in `context.md`; the system design is in `architecture.md`; what remains is in `whattodo.md`.
 
@@ -127,6 +127,17 @@ Explicitly not part of this step: API endpoints serving graph queries from Neo4j
 
 ---
 
+## 8. Neo4j graph queries + dual-write (implemented 2026-12-06)
+
+- [x] **Cypher-backed API** — `backend/app/api/graph.py` (router `/api/graph`, dataset-scoped, 15-30 s query timeouts → 504 instead of hanging): `GET /datasets`, `/alerts`, `/networks`, `/networks/{id}`, `/accounts/{acct}/neighbors`, `/accounts/{acct}/expand` (1-3 hops), `/paths` (time-ordered, gap-bounded, simple paths, max 5 hops), `/cycles` (time-ordered cycles among `in_temporal_cycle` accounts).
+- [x] **Dual-write** — `POST /api/analysis/run` queues `main.py::_mirror_graph` as a FastAPI background task (`load_graph`, replace-per-dataset, ~8 s). Failures are logged, never fatal; response now includes `dataset_id` and `graph_mirror: queued`.
+- [x] **Viewer** — `frontend/viewer.html`: click an account → *Expand neighbours* (top 15 in/out by amount) and *Trace path from here* (click a second node; shortest time-ordered path highlighted red with transaction IDs).
+- [x] **Verified** — all endpoints return data matching PostgreSQL (top alert `ACC01935` R=93.9, NET001-NET006); a UI upload appeared in `/api/graph/networks` within ~15 s; expand and trace path exercised in the viewer.
+
+Known limits: Neo4j keeps only the latest analysis per dataset; each upload creates a new dataset in Neo4j (no pruning); `/cycles` returns one entry per round of the same cycle (not deduplicated); expand/trace can pull in accounts outside the network.
+
+---
+
 ## What is explicitly NOT done yet
 
-See `whattodo.md`. Highlights: API graph queries from Neo4j + analysis dual-write, cases/report endpoints, finishing the `main.py` split (api/schemas), Alembic migrations, Next.js UI, network evolution, behaviour fingerprinting, LLM investigation assistant, automated test suite/CI, multi-seed evaluation, XGBoost/GNN experiments.
+See `whattodo.md`. Highlights: cases/report endpoints, finishing the `main.py` split (api/schemas), Alembic migrations, Next.js UI, network evolution, behaviour fingerprinting, LLM investigation assistant, automated test suite/CI, multi-seed evaluation, XGBoost/GNN experiments.

@@ -22,26 +22,50 @@ button,input{background:#111d35;color:var(--text);border:1px solid var(--line);b
 <section><div id="cy"></div></section>
 <section id="side"><h2>Details</h2><div id="detail" class="mute">Select a network, then an account or transfer.</div></section>
 <script>
-let AID=null,cy=null;const $=s=>document.querySelector(s);
+let AID=null,DID=null,cy=null,byId={},PS=null;const $=s=>document.querySelector(s);
 const col=r=>r>=70?'#ef4444':r>=50?'#f5a524':'#22d3ee';
 $('#go').onclick=async()=>{const file=$('#f').files[0];if(!file){$('#msg').textContent='Choose a CSV first.';return}
  $('#msg').textContent='Uploading…';const fd=new FormData();fd.append('file',file);
  let r=await fetch('/api/data/upload',{method:'POST',body:fd});let j=await r.json();if(!r.ok){$('#msg').textContent=j.detail;return}
  $('#msg').textContent=`${j.validation.rows_out} rows accepted. Running analysis…`;
- r=await fetch('/api/analysis/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset_id:j.dataset_id})});j=await r.json();AID=j.analysis_id;
+ r=await fetch('/api/analysis/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset_id:j.dataset_id})});j=await r.json();AID=j.analysis_id;DID=j.dataset_id;
  const nets=await (await fetch(`/api/networks?analysis_id=${AID}`)).json();$('#msg').textContent=`${nets.length} networks flagged for review.`;
  $('#nets').innerHTML=nets.map(n=>`<div class="net" data-id="${n.network_id}"><b>${n.network_id}</b> <span class="badge">${n.member_count} accounts</span><br>risk <b style="color:${col(n.risk)}">${n.risk.toFixed(1)}</b> · coordination ${n.coordination.toFixed(0)}</div>`).join('');
  document.querySelectorAll('.net').forEach(e=>e.onclick=()=>show(e.dataset.id))};
+function gadd(acc,risk){if(cy.getElementById(acc).empty()){cy.add({data:{id:acc,risk:risk||0,label:acc.slice(-5)}});byId[acc]={account_id:acc,risk:risk||0,factors:[],components:{},chain_evidence_tx_ids:[]};return 1}return 0}
+function gedge(s,t,count,amount,tx){const id=s+'>'+t;if(cy.getElementById(id).empty())cy.add({data:{id,source:s,target:t,count,amount,tx}})}
+const relayout=()=>cy.layout({name:'cose',animate:false,nodeRepulsion:9000}).run();
+function bindGraph(){cy.on('tap','node',ev=>{const id=ev.target.id();
+ if(PS&&PS!==id){const s=PS;PS=null;trace(s,id);return}
+ $('#detail').insertAdjacentHTML('beforeend',`<h2>Graph (Neo4j)</h2><button id="bx">Expand neighbours</button> <button id="bp">Trace path from here</button><div id="gmsg" class="mute" style="margin-top:6px"></div>`);
+ $('#bx').onclick=()=>expand(id);$('#bp').onclick=()=>{PS=id;$('#gmsg').textContent='Now click the target account.'}})}
+async function expand(id){const m=$('#gmsg');m.textContent='Querying Neo4j…';
+ const r=await fetch(`/api/graph/accounts/${id}/neighbors?dataset_id=${DID}&limit=15`);
+ if(!r.ok){m.textContent=(await r.json()).detail||'Neo4j query failed (mirror may still be loading)';return}
+ const j=await r.json();let added=0;
+ j.out.forEach(x=>{added+=gadd(x.account,x.risk);gedge(id,x.account,x.transfers,x.amount,x.transaction_ids)});
+ j.in.forEach(x=>{added+=gadd(x.account,x.risk);gedge(x.account,id,x.transfers,x.amount,x.transaction_ids)});
+ relayout();m.textContent=`+${added} accounts (top 15 in/out by amount)`}
+async function trace(s,t){const d=$('#detail');
+ const r=await fetch(`/api/graph/paths?dataset_id=${DID}&source=${s}&target=${t}&max_hops=4`);
+ if(!r.ok){d.innerHTML=`<b>${s} → ${t}</b><p class="mute">${(await r.json()).detail||'query failed'}</p>`;return}
+ const j=await r.json();cy.edges().style({'line-color':'#22d3ee66','target-arrow-color':'#22d3ee'});
+ if(!j.paths.length){d.innerHTML=`<b>${s} → ${t}</b><p class="mute">No time-ordered path within 4 hops.</p>`;return}
+ const p=j.paths[0];
+ p.transfers.forEach(x=>{gadd(x.source);gadd(x.target);gedge(x.source,x.target,1,x.amount,[x.transaction_id])});
+ relayout();
+ p.transfers.forEach(x=>cy.getElementById(x.source+'>'+x.target).style({'line-color':'#ef4444','target-arrow-color':'#ef4444'}));
+ d.innerHTML=`<b>${s} → ${t}</b><div class="mute">${j.paths.length} path(s) · shortest ${p.hops} hops, ${p.total_hours.toFixed(1)}h</div><ul>${p.transfers.map(x=>`<li>${x.source} → ${x.target} · ₹${Math.round(x.amount).toLocaleString()} · <code>${x.transaction_id}</code></li>`).join('')}</ul><p class="mute">${j.note}</p>`}
 async function show(id){const n=await (await fetch(`/api/networks/${id}?analysis_id=${AID}`)).json();
  const els=[...n.accounts.map(a=>({data:{id:a.account_id,risk:a.risk,label:a.account_id.slice(-5)}})),...n.edges.map(e=>({data:{id:e.source+'>'+e.target,source:e.source,target:e.target,count:e.count,amount:e.amount,tx:e.transaction_ids}}))];
  cy=cytoscape({container:$('#cy'),elements:els,layout:{name:'cose',animate:false,nodeRepulsion:9000},style:[
   {selector:'node',style:{'background-color':e=>col(e.data('risk')),label:'data(label)',color:'#d7e0f0','font-size':9,width:e=>14+e.data('risk')/5,height:e=>14+e.data('risk')/5}},
   {selector:'edge',style:{'curve-style':'bezier','target-arrow-shape':'triangle','line-color':'#22d3ee66','target-arrow-color':'#22d3ee','width':e=>1+Math.min(4,e.data('count')/2),opacity:.8}}]});
- const byId=Object.fromEntries(n.accounts.map(a=>[a.account_id,a]));
+ byId=Object.fromEntries(n.accounts.map(a=>[a.account_id,a]));
  cy.on('tap','node',ev=>{const a=byId[ev.target.id()];$('#detail').innerHTML=`<b>${a.account_id}</b> <span class="badge" style="color:${col(a.risk)}">risk ${a.risk}</span>
   <h2>Why flagged</h2><ul>${a.factors.map(f=>`<li>${f}</li>`).join('')||'<li class=mute>No single dominant factor</li>'}</ul>
   <h2>Score components</h2>${Object.entries(a.components).map(([k,v])=>`<div>${k}: ${v.score} <span class="mute">(contributes ${v.weighted})</span></div>`).join('')}
   <h2>Chain evidence (tx ids)</h2><code>${a.chain_evidence_tx_ids.join(', ')||'—'}</code>`});
  cy.on('tap','edge',ev=>{const d=ev.target.data();$('#detail').innerHTML=`<b>${d.source} → ${d.target}</b><div class="mute">${d.count} transfers · ₹${d.amount.toLocaleString()}</div><h2>Supporting transaction ids</h2><code>${d.tx.join(', ')}</code>`});
- $('#detail').innerHTML=`<b>${n.network_id}</b><div class="mute">${n.size} accounts · internal volume ₹${Math.round(n.internal_volume).toLocaleString()}</div><p>${n.caveat}</p>`}
+ bindGraph();$('#detail').innerHTML=`<b>${n.network_id}</b><div class="mute">${n.size} accounts · internal volume ₹${Math.round(n.internal_volume).toLocaleString()}</div><p>${n.caveat}</p>`}
 </script></body></html>

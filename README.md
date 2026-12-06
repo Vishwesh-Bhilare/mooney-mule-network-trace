@@ -161,6 +161,7 @@ All routes live under `/api`. Interactive docs: `/docs`. Most routes take `analy
 | GET | `/api/accounts/{id}/neighbors` | Connected accounts |
 | GET | `/api/paths` | Bounded time-ordered transfer paths (≤6 hops) |
 | GET | `/api/alerts` | Ranked alerts |
+| GET | `/api/graph/*` | Neo4j-backed graph queries (`dataset_id`): alerts, networks, neighbours, expand, paths, cycles |
 | POST | `/api/cases` | Create an investigation case — *not built yet* |
 | GET | `/api/cases/{id}/report` | Investigation report — *not built yet* |
 
