@@ -1,0 +1,112 @@
+{
+ "data": "SYNTHETIC (generated; not real bank data)",
+ "validation": {
+  "rows_in": 40637,
+  "rejected": {},
+  "rows_out": 40637
+ },
+ "n_accounts": 2000,
+ "n_planted_mules": 57,
+ "alert_budget": 0.03,
+ "pipeline_seconds": 1.62,
+ "account_level": {
+  "E1 rule-based baseline": {
+   "pr_auc": 0.08508324001493095,
+   "precision@budget": 0.23333333333333334,
+   "recall@budget": 0.24561403508771928,
+   "f1@budget": 0.2393162393162393,
+   "fpr@budget": 0.023674729799279464,
+   "flagged": 60,
+   "tp": 14,
+   "fp": 46
+  },
+  "E2 behavioural ML (Isolation Forest, Sb)": {
+   "pr_auc": 0.16852907676088943,
+   "precision@budget": 0.0,
+   "recall@budget": 0.0,
+   "f1@budget": 0.0,
+   "fpr@budget": 0.03088008234688626,
+   "flagged": 60,
+   "tp": 0,
+   "fp": 60
+  },
+  "E3 graph intelligence (Sg)": {
+   "pr_auc": 0.8585991697914078,
+   "precision@budget": 0.8,
+   "recall@budget": 0.8421052631578947,
+   "f1@budget": 0.8205128205128205,
+   "fpr@budget": 0.006176016469377252,
+   "flagged": 60,
+   "tp": 48,
+   "fp": 12
+  },
+  "E4 TRACE hybrid (TAMR)": {
+   "pr_auc": 0.9716915467658578,
+   "precision@budget": 0.9333333333333333,
+   "recall@budget": 0.9824561403508771,
+   "f1@budget": 0.9572649572649572,
+   "fpr@budget": 0.002058672156459084,
+   "flagged": 60,
+   "tp": 56,
+   "fp": 4
+  },
+  "ablation: temporal pass-through only (St)": {
+   "pr_auc": 0.8298166122620471,
+   "precision@budget": 0.7666666666666667,
+   "recall@budget": 0.8070175438596491,
+   "f1@budget": 0.7863247863247863,
+   "fpr@budget": 0.007205352547606794,
+   "flagged": 60,
+   "tp": 46,
+   "fp": 14
+  },
+  "ablation: chain only (Sf)": {
+   "pr_auc": 0.7313686300636176,
+   "precision@budget": 0.7333333333333333,
+   "recall@budget": 0.7719298245614035,
+   "f1@budget": 0.7521367521367521,
+   "fpr@budget": 0.008234688625836336,
+   "flagged": 60,
+   "tp": 44,
+   "fp": 16
+  }
+ },
+ "network_level": {
+  "network_recall@50%coverage": 1.0,
+  "mean_best_jaccard": 0.751,
+  "n_networks": 6,
+  "mean_network_purity": 0.7509803921568627,
+  "per_ring": {
+   "R1-layering": {
+    "best_jaccard": 0.667,
+    "coverage": 1.0,
+    "network": "NET005"
+   },
+   "R2-layering": {
+    "best_jaccard": 0.75,
+    "coverage": 1.0,
+    "network": "NET003"
+   },
+   "R3-layering": {
+    "best_jaccard": 0.75,
+    "coverage": 1.0,
+    "network": "NET006"
+   },
+   "R4-layering": {
+    "best_jaccard": 0.706,
+    "coverage": 1.0,
+    "network": "NET004"
+   },
+   "R5-cycle": {
+    "best_jaccard": 0.8,
+    "coverage": 1.0,
+    "network": "NET001"
+   },
+   "R6-cycle": {
+    "best_jaccard": 0.833,
+    "coverage": 1.0,
+    "network": "NET002"
+   }
+  }
+ }
+}

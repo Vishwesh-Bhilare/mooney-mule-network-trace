@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRACE Network Viewer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
+<style>
+:root{--bg:#070d1a;--panel:#0d1628;--line:#1c2a44;--text:#d7e0f0;--mute:#7d8ca8;--cyan:#22d3ee;--amber:#f5a524;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif;display:grid;grid-template-columns:300px 1fr 360px;height:100vh}
+aside,section{overflow:auto;padding:14px}aside{border-right:1px solid var(--line);background:var(--panel)}#side{border-left:1px solid var(--line);background:var(--panel)}
+h1{font-size:16px;margin:0 0 4px}h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:16px 0 6px}
+button,input{background:#111d35;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit}button{cursor:pointer}
+.net{padding:8px;border:1px solid var(--line);border-radius:6px;margin:6px 0;cursor:pointer}.net:hover{border-color:var(--cyan)}
+.badge{font-size:11px;padding:1px 6px;border-radius:10px;border:1px solid var(--line);color:var(--mute)}.mute{color:var(--mute)}
+#cy{width:100%;height:100%;min-height:500px}ul{padding-left:18px;margin:4px 0}code{color:var(--cyan);font-size:12px}
+</style></head><body>
+<aside>
+  <h1>TRACE</h1><div class="mute">Follow the money. Expose the network.</div>
+  <h2>1 · Upload transactions CSV</h2><input type="file" id="f" accept=".csv"><button id="go">Analyse</button>
+  <div id="msg" class="mute" style="margin-top:8px"></div>
+  <h2>Detected networks</h2><div id="nets"></div>
+  <p class="mute" style="font-size:12px">Analyst-support tool. Scores rank accounts for review and are not findings of wrongdoing.</p>
+</aside>
+<section><div id="cy"></div></section>
+<section id="side"><h2>Details</h2><div id="detail" class="mute">Select a network, then an account or transfer.</div></section>
+<script>
+let AID=null,cy=null;const $=s=>document.querySelector(s);
+const col=r=>r>=70?'#ef4444':r>=50?'#f5a524':'#22d3ee';
+$('#go').onclick=async()=>{const file=$('#f').files[0];if(!file){$('#msg').textContent='Choose a CSV first.';return}
+ $('#msg').textContent='Uploading…';const fd=new FormData();fd.append('file',file);
+ let r=await fetch('/api/data/upload',{method:'POST',body:fd});let j=await r.json();if(!r.ok){$('#msg').textContent=j.detail;return}
+ $('#msg').textContent=`${j.validation.rows_out} rows accepted. Running analysis…`;
+ r=await fetch('/api/analysis/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset_id:j.dataset_id})});j=await r.json();AID=j.analysis_id;
+ const nets=await (await fetch(`/api/networks?analysis_id=${AID}`)).json();$('#msg').textContent=`${nets.length} networks flagged for review.`;
+ $('#nets').innerHTML=nets.map(n=>`<div class="net" data-id="${n.network_id}"><b>${n.network_id}</b> <span class="badge">${n.member_count} accounts</span><br>risk <b style="color:${col(n.risk)}">${n.risk.toFixed(1)}</b> · coordination ${n.coordination.toFixed(0)}</div>`).join('');
+ document.querySelectorAll('.net').forEach(e=>e.onclick=()=>show(e.dataset.id))};
+async function show(id){const n=await (await fetch(`/api/networks/${id}?analysis_id=${AID}`)).json();
+ const els=[...n.accounts.map(a=>({data:{id:a.account_id,risk:a.risk,label:a.account_id.slice(-5)}})),...n.edges.map(e=>({data:{id:e.source+'>'+e.target,source:e.source,target:e.target,count:e.count,amount:e.amount,tx:e.transaction_ids}}))];
+ cy=cytoscape({container:$('#cy'),elements:els,layout:{name:'cose',animate:false,nodeRepulsion:9000},style:[
+  {selector:'node',style:{'background-color':e=>col(e.data('risk')),label:'data(label)',color:'#d7e0f0','font-size':9,width:e=>14+e.data('risk')/5,height:e=>14+e.data('risk')/5}},
+  {selector:'edge',style:{'curve-style':'bezier','target-arrow-shape':'triangle','line-color':'#22d3ee66','target-arrow-color':'#22d3ee','width':e=>1+Math.min(4,e.data('count')/2),opacity:.8}}]});
+ const byId=Object.fromEntries(n.accounts.map(a=>[a.account_id,a]));
+ cy.on('tap','node',ev=>{const a=byId[ev.target.id()];$('#detail').innerHTML=`<b>${a.account_id}</b> <span class="badge" style="color:${col(a.risk)}">risk ${a.risk}</span>
+  <h2>Why flagged</h2><ul>${a.factors.map(f=>`<li>${f}</li>`).join('')||'<li class=mute>No single dominant factor</li>'}</ul>
+  <h2>Score components</h2>${Object.entries(a.components).map(([k,v])=>`<div>${k}: ${v.score} <span class="mute">(contributes ${v.weighted})</span></div>`).join('')}
+  <h2>Chain evidence (tx ids)</h2><code>${a.chain_evidence_tx_ids.join(', ')||'—'}</code>`});
+ cy.on('tap','edge',ev=>{const d=ev.target.data();$('#detail').innerHTML=`<b>${d.source} → ${d.target}</b><div class="mute">${d.count} transfers · ₹${d.amount.toLocaleString()}</div><h2>Supporting transaction ids</h2><code>${d.tx.join(', ')}</code>`});
+ $('#detail').innerHTML=`<b>${n.network_id}</b><div class="mute">${n.size} accounts · internal volume ₹${Math.round(n.internal_volume).toLocaleString()}</div><p>${n.caveat}</p>`}
+</script></body></html>

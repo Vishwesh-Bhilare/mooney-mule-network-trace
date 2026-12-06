@@ -1,0 +1,2046 @@
+{
+ "data": "SYNTHETIC (generated; not real bank data)",
+ "validation": {
+  "rows_in": 1323234,
+  "rejected": {
+   "non-positive amount": 19,
+   "self-transfer": 181
+  },
+  "rows_out": 1323034
+ },
+ "n_accounts": 9999,
+ "n_planted_mules": 1639,
+ "alert_budget": 0.1,
+ "chain_params": {
+  "window_s": 172800.0,
+  "min_ratio": 0.4,
+  "min_amount": 0.0
+ },
+ "pt_window_s": 172800.0,
+ "pipeline_seconds": 9.71,
+ "account_level": {
+  "E1 rule-based baseline": {
+   "pr_auc": 0.16380136777365478,
+   "precision@budget": 0.109,
+   "recall@budget": 0.06650396583282489,
+   "f1@budget": 0.0826070481242895,
+   "fpr@budget": 0.10657894736842105,
+   "flagged": 1000,
+   "tp": 109,
+   "fp": 891
+  },
+  "E2 behavioural ML (Isolation Forest, Sb)": {
+   "pr_auc": 0.29082249614104905,
+   "precision@budget": 0.326,
+   "recall@budget": 0.19890176937156803,
+   "f1@budget": 0.24706328154604015,
+   "fpr@budget": 0.08062200956937798,
+   "flagged": 1000,
+   "tp": 326,
+   "fp": 674
+  },
+  "E3 graph intelligence (Sg)": {
+   "pr_auc": 0.3371953114105031,
+   "precision@budget": 0.402,
+   "recall@budget": 0.24527150701647346,
+   "f1@budget": 0.3046608563849943,
+   "fpr@budget": 0.0715311004784689,
+   "flagged": 1000,
+   "tp": 402,
+   "fp": 598
+  },
+  "E4 TRACE hybrid (TAMR)": {
+   "pr_auc": 0.2926125778191906,
+   "precision@budget": 0.364,
+   "recall@budget": 0.22208663819402075,
+   "f1@budget": 0.27586206896551724,
+   "fpr@budget": 0.07607655502392345,
+   "flagged": 1000,
+   "tp": 364,
+   "fp": 636
+  },
+  "ablation: temporal pass-through only (St)": {
+   "pr_auc": 0.14854453646582955,
+   "precision@budget": 0.115,
+   "recall@budget": 0.0701647345942648,
+   "f1@budget": 0.08715422508525957,
+   "fpr@budget": 0.10586124401913875,
+   "flagged": 1000,
+   "tp": 115,
+   "fp": 885
+  },
+  "ablation: chain only (Sf)": {
+   "pr_auc": 0.20954701320633345,
+   "precision@budget": 0.155,
+   "recall@budget": 0.09456985967053082,
+   "f1@budget": 0.11746873815839333,
+   "fpr@budget": 0.10107655502392345,
+   "flagged": 1000,
+   "tp": 155,
+   "fp": 845
+  }
+ },
+ "network_level": {
+  "network_recall@50%coverage": 0.058823529411764705,
+  "mean_best_jaccard": 0.0017314578005115091,
+  "n_networks": 1,
+  "mean_network_purity": 0.42071197411003236,
+  "per_ring": {
+   "ALERT193-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.25,
+    "network": "NET001"
+   },
+   "ALERT340-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT114-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT377-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT47-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT189-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT374-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT260-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT154-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT285-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT223-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT281-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT130-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT366-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT183-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.25,
+    "network": "NET001"
+   },
+   "ALERT51-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT50-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT267-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT58-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT176-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT170-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT8-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT96-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT277-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT202-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT346-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT115-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT276-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT373-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT348-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT122-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT317-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT243-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT192-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT278-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT41-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT323-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT171-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT179-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT319-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT39-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT315-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT61-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT199-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT32-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT145-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT304-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT336-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT14-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT24-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT113-fan_in": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT367-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT320-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT242-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT102-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT233-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT174-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT198-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT166-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT280-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT356-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT221-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT241-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT25-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT271-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT100-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT88-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT158-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT363-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT49-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT16-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT184-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT206-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT68-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT110-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT138-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT148-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT330-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT111-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT390-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT251-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT302-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT387-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT274-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT84-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT351-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT269-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT333-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT79-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT190-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT19-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT322-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT203-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT127-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT134-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT299-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT72-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT326-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT342-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT225-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT66-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT339-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT89-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT77-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT258-cycle": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT9-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT353-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT82-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT378-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT75-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT149-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT375-cycle": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT240-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT350-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT284-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT268-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT358-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT57-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT369-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT22-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT81-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT217-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT150-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT239-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT262-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT380-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT253-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT257-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT238-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT376-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT349-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT173-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT123-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT292-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT12-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT361-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT142-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT252-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT59-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT144-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT60-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT282-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT313-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT151-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT379-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT87-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT365-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT329-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT54-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT295-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT214-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT73-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT306-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT160-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT382-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT1-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT230-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT44-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT76-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT210-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT43-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT392-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT386-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT20-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT205-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT303-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT293-cycle": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT135-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT359-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT164-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.5,
+    "network": "NET001"
+   },
+   "ALERT15-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT219-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT11-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT185-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT133-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT249-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT85-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT296-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT18-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT244-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT37-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT218-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT235-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT7-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT216-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT195-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT308-cycle": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT6-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT48-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT34-fan_in": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT224-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT291-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT131-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT196-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT245-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT345-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT97-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT237-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT389-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT266-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT248-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT186-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT259-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT91-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT139-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT42-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT318-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT5-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT273-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT200-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT99-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT4-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT355-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT63-fan_in": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT289-cycle": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT132-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT398-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT104-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT106-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT70-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT27-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT213-cycle": {
+    "best_jaccard": 0.006,
+    "coverage": 0.8,
+    "network": "NET001"
+   },
+   "ALERT155-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT250-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT327-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT52-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT121-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT40-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT343-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT397-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT357-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT328-cycle": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT30-fan_in": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT95-fan_in": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT46-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT388-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT352-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT211-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT383-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT126-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT226-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT141-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT393-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT125-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT177-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT286-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT396-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT10-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT254-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT178-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT362-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT246-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT287-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT147-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT78-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT103-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT312-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT229-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT354-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT109-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT305-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT64-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT163-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT212-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT55-fan_in": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT129-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT83-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT310-cycle": {
+    "best_jaccard": 0.008,
+    "coverage": 1.0,
+    "network": "NET001"
+   },
+   "ALERT29-fan_in": {
+    "best_jaccard": 0.006,
+    "coverage": 0.8,
+    "network": "NET001"
+   },
+   "ALERT137-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT162-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT117-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT300-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT370-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT112-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT227-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT0-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT187-fan_in": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT275-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT152-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT13-fan_in": {
+    "best_jaccard": 0.006,
+    "coverage": 0.8,
+    "network": "NET001"
+   },
+   "ALERT181-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT265-cycle": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT347-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT146-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT128-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT331-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT136-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT324-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT105-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT165-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT3-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT194-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT17-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT270-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT294-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT31-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT228-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT56-fan_in": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT332-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT108-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT23-fan_in": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT298-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT33-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT71-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT159-fan_in": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT247-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT301-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT153-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT62-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT255-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT28-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT364-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT372-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT263-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT201-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT169-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT140-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT161-fan_in": {
+    "best_jaccard": 0.005,
+    "coverage": 0.6,
+    "network": "NET001"
+   },
+   "ALERT45-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT167-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT101-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT236-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT172-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT279-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT80-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT118-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT156-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT120-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT182-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT309-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT119-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT26-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT385-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT371-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT157-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT334-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT208-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT360-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT191-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT288-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT209-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT197-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT180-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT290-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT325-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT94-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT215-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT116-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT220-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT395-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT107-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT297-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT36-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT283-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT188-fan_in": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT337-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT399-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT143-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT307-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT175-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT65-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT67-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT311-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT92-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT204-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT391-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT232-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT264-cycle": {
+    "best_jaccard": 0.003,
+    "coverage": 0.4,
+    "network": "NET001"
+   },
+   "ALERT335-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT124-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT368-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT168-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT256-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT35-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT98-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT38-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT2-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT93-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT316-cycle": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT69-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.2,
+    "network": "NET001"
+   },
+   "ALERT74-fan_in": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT21-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.25,
+    "network": "NET001"
+   },
+   "ALERT222-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT86-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.25,
+    "network": "NET001"
+   },
+   "ALERT381-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT321-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT207-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT53-fan_in": {
+    "best_jaccard": 0.002,
+    "coverage": 0.333,
+    "network": "NET001"
+   },
+   "ALERT231-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   },
+   "ALERT272-cycle": {
+    "best_jaccard": 0.0,
+    "coverage": 0.0,
+    "network": "NET001"
+   }
+  }
+ }
+}
