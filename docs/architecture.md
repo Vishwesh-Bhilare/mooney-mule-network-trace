@@ -125,9 +125,11 @@ Directed temporal graph `G(t) = (V, E(t), X(t))`:
 
 The pipeline graph is a `networkx.DiGraph` aggregated per account pair (summed amount, count, first/last time). Raw transactions stay in the DataFrame. Planned analysis windows: 1h, 24h, 7d, 30d (not yet implemented as snapshots).
 
-### Planned persistence (target, not built)
+### Persistence (PostgreSQL foundation implemented; Neo4j not yet)
 
-PostgreSQL tables: `accounts`, `transactions`, `account_features`, `network_alerts`, `investigations`, `evidence`, `audit_logs`.
+Local PostgreSQL 16 via Docker (`docker-compose.yml`, `./run.sh db-up|db-init`), SQLAlchemy models in `backend/app/models/tables.py`, connection via `DATABASE_URL` (`.env.example`). Uploads persist `datasets`, `accounts`, `transactions`; analyses persist `analyses`, `account_features` (behaviour features + TAMR signals + factors), `network_alerts`/`network_members`, `evidence` (chain/cycle transaction IDs) and `audit_logs`. On an in-memory cache miss the API rebuilds dataset/analysis results from PostgreSQL (`backend/app/services/persistence.py::load_dataset/load_analysis`), so ids survive restarts; the cache remains as fallback if PostgreSQL is down (`GET /api/health` reports status). `investigations` table exists ahead of the cases endpoints.
+
+PostgreSQL tables: `datasets`, `accounts`, `transactions`, `analyses`, `account_features`, `network_alerts`, `network_members`, `investigations`, `evidence`, `audit_logs`.
 
 Neo4j schema:
 

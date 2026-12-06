@@ -237,3 +237,5 @@ Seven slides: (1) TRACE, (2) Problem, (3) Solution: hybrid temporal graph intell
 | 2026-12-06 | Network grouping uses only chain-evidence edges | Adjacency-based grouping merged all rings into one network |
 | 2026-12-06 | Chain window 6h, min value 2,000, evidence depth 3+ | Reduced chance chains; chosen after viewing results on synthetic data, so results are optimistic |
 | 2026-12-06 | Account age excluded from features | Avoid a trivially easy synthetic signal |
+| 2026-12-06 | Local PostgreSQL 16 via Docker + SQLAlchemy (`DATABASE_URL`, default `localhost:5432`); dual-write with in-memory fallback | Local-first (no cloud dependencies per hard rules); records survive restarts without breaking the demo when the DB is down. Hosted Postgres (e.g. Supabase) remains a config-only switch later |
+| 2026-12-06 | API cache-miss reads rebuilt from PostgreSQL (`load_dataset`/`load_analysis`) | `dataset_id`/`analysis_id` keep working after an API restart (verified by clearing caches in-process); in-memory remains fallback only |

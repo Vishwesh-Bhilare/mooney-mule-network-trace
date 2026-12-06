@@ -90,6 +90,26 @@ uvicorn backend.app.main:app --reload         # http://localhost:8000  (docs at 
 
 Port can be overridden with `PORT=9000 ./run.sh api`.
 
+### Database — local PostgreSQL (Docker)
+
+```bash
+cp .env.example .env   # local settings; adjust POSTGRES_PORT if 5432 is taken
+./run.sh db-up         # start PostgreSQL 16 (docker compose, volume trace_pgdata)
+./run.sh db-init       # create tables: datasets, accounts, transactions, analyses,
+                       #   account_features, network_alerts, network_members,
+                       #   evidence, investigations, audit_logs
+./run.sh db-down       # stop PostgreSQL      (./run.sh db-logs to tail logs)
+```
+
+Uploads and analyses are written to PostgreSQL (`DATABASE_URL`, default
+`postgresql+psycopg://trace:trace@localhost:5432/trace`); on a cache miss the
+API rebuilds datasets/analyses from PostgreSQL, so `dataset_id`/`analysis_id`
+keep working after a restart (the in-memory cache is only a fallback when
+PostgreSQL is unreachable — `GET /api/health` reports DB status). Neo4j graph
+load is the next step. If port 5432 is taken on your machine, set
+`POSTGRES_PORT` (and the port in `DATABASE_URL`) in `.env` — the Docker
+container reads the same file.
+
 ### Demo flow
 
 1. Start the API and open http://localhost:8000
@@ -204,7 +224,7 @@ Milestone 1 is complete end to end: upload → validate → graph → chains/cyc
 
 Next up (see [`docs/whattodo.md`](docs/whattodo.md)):
 
-- PostgreSQL + Neo4j persistence, cases and report endpoints
+- PostgreSQL persistence ✅ (schema + write + DB-backed reads after restart) — next: Neo4j load, cases and report endpoints
 - Full Next.js investigation UI (overview, network explorer, account intelligence, workspace, model evaluation)
 - Network behaviour fingerprinting and network evolution detection
 - Evidence-first AI investigation assistant (local LLM summarising stored evidence only)
@@ -215,7 +235,7 @@ Next up (see [`docs/whattodo.md`](docs/whattodo.md)):
 
 ## Limits of the MVP
 
-- Storage is in-memory: analyses do not survive a restart.
+- Without PostgreSQL the app falls back to purely in-memory storage (analyses do not survive a restart in that mode); with PostgreSQL, datasets/analyses are restored from the DB on demand.
 - The viewer needs internet for the Cytoscape CDN and has not been visually tested.
 - Runtime is ~3–5 s for 40k transactions; scaling to PaySim-sized data (millions of rows) is untested.
 - Not yet tested on a held-out generator seed, on AMLSim as the primary benchmark, or on real data.

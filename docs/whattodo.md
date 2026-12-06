@@ -1,6 +1,6 @@
 # TRACE — What To Do
 
-Prioritised backlog from the milestone-1 state. Done work is in `workdone.md`; the design is in `architecture.md`; the source of truth is `context.md`.
+Prioritised backlog from the milestone-1 + PostgreSQL-persistence state. Done work is in `workdone.md`; the design is in `architecture.md`; the source of truth is `context.md`.
 
 Legend: **P0** = blocks the MVP demo / product story · **P1** = core product · **P2** = polish / research.
 
@@ -9,11 +9,12 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 ## P0 — Finish the MVP contract
 
 ### Backend & persistence
-- [ ] Replace in-memory dicts with **PostgreSQL** persistence: `accounts`, `transactions`, `account_features`, `network_alerts`, `investigations`, `evidence`, `audit_logs`.
-- [ ] Load the transaction graph into **Neo4j** (`(:Account)-[:TRANSFER]->(:Account)`) and use it for graph queries.
+- [x] **PostgreSQL** persistence done (local Docker Postgres, SQLAlchemy schema for `accounts`, `transactions`, `account_features`, `network_alerts`, `investigations`, `evidence`, `audit_logs` + `datasets`/`analyses`/`network_members`; uploads/analyses written via `DATABASE_URL`, API cache-miss reads rebuilt from PostgreSQL so ids survive restarts; in-memory fallback retained when the DB is down).
+- [ ] **Next:** load the transaction graph into local **Neo4j** (`(:Account)-[:TRANSFER]->(:Account)`, Docker service alongside Postgres) and use it for graph queries. Keep NetworkX for batch/algorithm work.
+- [ ] Replace `create_all` schema creation with **Alembic migrations** before the schema changes further (initial migration = current 10-table schema in `backend/app/models/tables.py`).
 - [ ] `POST /api/cases` — create an investigation case from a network/alert.
 - [ ] `GET /api/cases/{id}/report` — generate an investigation report from stored evidence (accounts, paths, patterns, anomaly factors, risk components).
-- [ ] Split `backend/app/main.py` into `api/`, `services/`, `schemas/` (pydantic request/response models for every route).
+- [~] Split `backend/app/main.py`: partially done — `core/database.py`, `models/tables.py` and `services/persistence.py` extracted. Remaining: move routes into `api/` and add pydantic request/response models in `schemas/` for every route.
 - [ ] Background jobs for long analyses (Celery + Redis) once data outgrows the synchronous ~3 s run.
 
 ### Frontend (Next.js + TypeScript)
@@ -71,6 +72,8 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 ## P2 — Engineering quality
 
 - [ ] Automated tests: ingestion validation, graph signals, chain detection, TAMR fusion, API endpoints.
+- [ ] Automated regression tests for what is currently only manually verified: PostgreSQL persistence (upload/analysis rows land in DB), DB-down in-memory fallback (`/api/health` + upload still works), and restart survival (clear caches → old `analysis_id`/`dataset_id` still resolve from PostgreSQL).
+- [ ] (Optional) In-app database browser page (e.g. `/db` viewer): today the DB is inspected via psql (`\d`, SQL queries) or a GUI client (DBeaver/TablePlus, `localhost:<POSTGRES_PORT>`, db/user/pass `trace`); there is no DB page in the TRACE UI.
 - [ ] CI pipeline (lint + tests + eval smoke).
 - [ ] Viewer: remove CDN dependency (bundle Cytoscape locally), visual QA.
 - [ ] Scale check on million-row data before PaySim-sized runs (currently ~3–5 s at 40k transactions).
@@ -84,7 +87,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 |---|---|---|
 | Dev 1 | Graph algorithms | Snapshot comparison, temporal motifs, reduce false chains, AMLSim testing |
 | Dev 2 | ML & risk fusion | Multi-seed eval + CIs, LOF, chronological split, coefficient calibration, fingerprints |
-| Dev 3 | Backend & data | PostgreSQL, Neo4j, cases/reports, split `main.py`, background jobs |
+| Dev 3 | Backend & data | PostgreSQL ✅ done; next: Neo4j, cases/reports, Alembic, finish split of `main.py`, background jobs |
 | Dev 4 | Frontend | Next.js app, five screens, Cytoscape explorer, Recharts |
 
 ---

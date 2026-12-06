@@ -1,6 +1,6 @@
 # TRACE — Work Done
 
-Status: **Milestone 1 complete** (end-to-end MVP pipeline working). Last updated: 2026-12-06.
+Status: **Milestone 1 complete** (end-to-end MVP pipeline working) + **PostgreSQL persistence complete** (local Docker Postgres, write + DB-backed reads after restart). Last updated: 2026-12-06.
 
 The full story is in `context.md`; the system design is in `architecture.md`; what remains is in `whattodo.md`.
 
@@ -13,7 +13,7 @@ The full story is in `context.md`; the system design is in `architecture.md`; wh
 - [x] Product framing: analyst-support B2B enterprise platform (never freezes accounts or declares criminality).
 - [x] Repository structure (`backend/`, `intelligence/`, `frontend/`, `datasets/`, `experiments/`, `docs/`).
 - [x] `context.md` handoff document and `README.md` with run instructions, results and limitations.
-- [x] `run.sh` runner: `all | setup | data | eval | api | test`.
+- [x] `run.sh` runner: `all | setup | data | eval | api | test | db-up | db-down | db-init | db-logs`.
 - [x] Python virtual environment (`.venv`, Python 3.13) with backend dependencies installed.
 
 ## 2. Data layer
@@ -46,9 +46,10 @@ The full story is in `context.md`; the system design is in `architecture.md`; wh
 
 ## 4. Backend API + viewer
 
-- [x] FastAPI app with in-memory storage (`backend/app/main.py`):
+- [x] FastAPI app (`backend/app/main.py`) with PostgreSQL persistence + in-memory cache/fallback (see §6):
   - `POST /api/data/upload`
   - `POST /api/analysis/run`
+  - `GET /api/health` (PostgreSQL status: `postgresql` or `unavailable (in-memory fallback)`)
   - `GET /api/analysis/status/{id}`
   - `GET /api/networks`, `GET /api/networks/{id}` (accounts, edges, transaction IDs, caveat)
   - `GET /api/accounts/{id}`, `GET /api/accounts/{id}/neighbors`
@@ -82,8 +83,30 @@ Network level: ring recall = 1.00, mean best Jaccard = 0.75, networks detected =
 
 > These figures are optimistic: synthetic data, one seed, and chain parameters were tuned after viewing results on the same dataset. Always regenerate from `experiments/results.json` rather than quoting this file.
 
+## 6. PostgreSQL persistence (local, Docker)
+
+Decision: **local PostgreSQL 16 via Docker** (no Supabase/cloud dependency for now, per the local-first hard rule in `context.md`); hosted Postgres remains a config-only switch later via `DATABASE_URL`. Neo4j is planned next, also local.
+
+- [x] Local infrastructure — `docker-compose.yml`: `postgres:16-alpine` service `trace-postgres`, healthcheck (`pg_isready`), persistent volume `trace_pgdata`, port from `POSTGRES_PORT` in `.env` (default 5432).
+- [x] Config — `.env.example` committed (`.env` git-ignored, `!.env.example` exception in `.gitignore`); `DATABASE_URL` defaults to `postgresql+psycopg://trace:trace@localhost:5432/trace` and accepts `postgres://`/`postgresql://` URLs (normalised to psycopg v3).
+- [x] Dependencies — `sqlalchemy`, `psycopg[binary]`, `python-dotenv` added to `backend/requirements.txt`.
+- [x] Connection layer — `backend/app/core/database.py`: engine (`pool_pre_ping`), `SessionLocal`, declarative `Base`, `get_db`, `init_db()` (`create_all`), `db_status()` (`SELECT 1`, never raises); repo-root `.env` loaded when available.
+- [x] Schema — `backend/app/models/tables.py` (10 tables): `datasets`, `accounts` (composite PK `dataset_id + account_id`), `transactions` (composite FKs to accounts, unique per dataset+`transaction_id`, indexes on accounts/timestamp), `analyses`, `account_features` (behaviour features + TAMR `Sg/Sb/St/Sf/c_* /R` + community + `ev_depth` + `factors` JSONB), `network_alerts`, `network_members`, `evidence` (chain/cycle `tx_ids` JSONB), `investigations` (table ready ahead of cases endpoints), `audit_logs`.
+- [x] Write path — `backend/app/services/persistence.py::save_dataset/save_analysis`: bulk inserts (accounts before transactions for FK integrity), features/networks/members/evidence/audit rows; idempotent per id. Wired into upload/analysis in `main.py` as best-effort dual-write (failures logged, never fatal).
+- [x] Read path — `load_dataset`/`load_analysis` rebuild the pipeline result (transactions DataFrame, scores DataFrame, networks, evidence maps, factors, graph) from PostgreSQL on an in-memory cache miss, so `dataset_id`/`analysis_id` keep working after an API restart. In-memory storage remains only as fallback when PostgreSQL is unreachable.
+- [x] Table creation at startup (`main.py` startup hook + lazy ensure in `_persist`, so TestClient without lifespan also works); `GET /api/health` reports DB status without leaking credentials.
+- [x] Runner commands — `./run.sh db-up|db-down|db-init|db-logs` (`db-init` = `python -m backend.app.core.init_db`, prints the 10 tables).
+- [x] Manual inspection documented — psql via `docker compose exec postgres psql -U trace -d trace` (`\dt`, `\d <table>` for schema, SQL counts/queries for results) and GUI connection params (host `localhost`, port from `.env`, db/user/password `trace`); see `README.md` §Database. There is no in-app DB browser page yet.
+- [x] Verified:
+  - `./run.sh db-init` → `PostgreSQL tables ready (10): ...`
+  - `./run.sh test` → `[test] OK: 6 networks detected`; per run persisted **40,637 transactions, 2,000 accounts, 2,000 account_features, 6 network_alerts, 102 evidence rows (91 chain + 11 cycle)** (counts accumulate across runs in a dev DB).
+  - DB-down fallback: with `DATABASE_URL` pointing at a dead port, `/api/health` reports `unavailable (in-memory fallback)` and upload still returns 200 from cache.
+  - Restart survival: clearing `DATASETS`/`ANALYSES` in-process and querying the old `analysis_id` from PostgreSQL returned status, 6 networks, network detail, top alert (`ACC01935`, R=93.9), account card, neighbors and paths; re-running analysis on the old `dataset_id` also worked and persisted a new analysis.
+
+Explicitly not part of this step: Neo4j load, Alembic migrations (schema is created with `create_all` for now), cases/report endpoints (table exists, endpoints do not).
+
 ---
 
 ## What is explicitly NOT done yet
 
-See `whattodo.md`. Highlights: PostgreSQL/Neo4j persistence, cases/report endpoints, Next.js UI, network evolution, behaviour fingerprinting, LLM investigation assistant, tests/CI, multi-seed evaluation, XGBoost/GNN experiments.
+See `whattodo.md`. Highlights: Neo4j persistence/graph queries, cases/report endpoints, finishing the `main.py` split (api/schemas), Alembic migrations, Next.js UI, network evolution, behaviour fingerprinting, LLM investigation assistant, automated test suite/CI, multi-seed evaluation, XGBoost/GNN experiments.

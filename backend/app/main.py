@@ -1,7 +1,13 @@
-"""TRACE API (modular monolith). Milestone-1 storage is in-memory; PostgreSQL/Neo4j are not wired yet."""
+"""TRACE API (modular monolith).
+
+Storage: PostgreSQL (local, DATABASE_URL) is the record of truth for uploads
+and analysis results; an in-memory cache serves the current session and is
+the fallback when Postgres is unreachable. Neo4j graph load is not wired yet.
+"""
 from __future__ import annotations
 
 import io
+import logging
 import uuid
 
 import pandas as pd
@@ -9,22 +15,86 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from backend.app.core.database import SessionLocal, db_status, init_db
+from backend.app.services import persistence
 from intelligence.ingestion.loader import ValidationError, normalise
 from intelligence.pipeline import run as run_pipeline
 from intelligence.temporal.paths import find_paths
 
+logger = logging.getLogger(__name__)
+
 app = FastAPI(title="TRACE API", version="0.1.0",
               description="Analyst-support system. Scores rank accounts for review; they are not findings of wrongdoing.")
-DATASETS: dict[str, dict] = {}
+DATASETS: dict[str, dict] = {}   # in-memory cache / fallback (PostgreSQL persists the same data)
 ANALYSES: dict[str, dict] = {}
+
+
+_TABLES_ENSURED = False
+
+
+def _short(exc: Exception) -> str:
+    return f"{type(exc).__name__}: {str(exc).splitlines()[0][:140] if str(exc) else ''}"
+
+
+@app.on_event("startup")
+def _startup() -> None:
+    """Create PostgreSQL tables if the DB is reachable; never block startup on it."""
+    global _TABLES_ENSURED
+    try:
+        init_db()
+        _TABLES_ENSURED = True
+        logger.info("PostgreSQL ready (tables ensured)")
+    except Exception as exc:
+        logger.warning("PostgreSQL unavailable at startup (%s); in-memory fallback active", _short(exc))
+
+
+def _persist(fn, *args) -> None:
+    """Best-effort dual-write to PostgreSQL; failures are logged, not fatal."""
+    global _TABLES_ENSURED
+    try:
+        if not _TABLES_ENSURED:  # e.g. TestClient without lifespan
+            init_db()
+            _TABLES_ENSURED = True
+        with SessionLocal() as db:
+            fn(db, *args)
+    except Exception as exc:
+        logger.warning("PostgreSQL persistence failed (%s); served from in-memory cache", _short(exc))
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "database": "postgresql" if db_status() else "unavailable (in-memory fallback)"}
 
 
 class RunRequest(BaseModel):
     dataset_id: str
 
 
+def _from_db(loader, key: str):
+    """Cache-miss fallback: rebuild from PostgreSQL so ids survive restarts."""
+    try:
+        with SessionLocal() as db:
+            return loader(db, key)
+    except Exception as exc:
+        logger.warning("PostgreSQL restore of %s failed (%s)", key, _short(exc))
+        return None
+
+
+def _dataset(did: str) -> dict | None:
+    d = DATASETS.get(did)
+    if d is None:
+        d = _from_db(persistence.load_dataset, did)
+        if d is not None:
+            DATASETS[did] = d
+    return d
+
+
 def _analysis(aid: str) -> dict:
     a = ANALYSES.get(aid)
+    if a is None:
+        a = _from_db(persistence.load_analysis, aid)
+        if a is not None:
+            ANALYSES[aid] = a
     if not a:
         raise HTTPException(404, "unknown analysis_id")
     return a
@@ -47,17 +117,19 @@ async def upload(file: UploadFile = File(...)):
         raise HTTPException(422, str(e))
     did = uuid.uuid4().hex[:8]
     DATASETS[did] = {"tx": df, "report": report}
+    _persist(persistence.save_dataset, did, file.filename, df, report)
     return {"dataset_id": did, "validation": report}
 
 
 @app.post("/api/analysis/run")
 def run_analysis(req: RunRequest):
-    d = DATASETS.get(req.dataset_id)
+    d = _dataset(req.dataset_id)   # in-memory cache, else restored from PostgreSQL
     if not d:
         raise HTTPException(404, "unknown dataset_id")
     aid = uuid.uuid4().hex[:8]
     res = run_pipeline(d["tx"])
     ANALYSES[aid] = {"status": "done", "dataset_id": req.dataset_id, "res": res, "tx": d["tx"]}
+    _persist(persistence.save_analysis, aid, req.dataset_id, res)
     return {"analysis_id": aid, "status": "done", "networks": len(res["networks"])}
 
 

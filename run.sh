@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# TRACE runner. Usage: ./run.sh [all|setup|data|eval|api|test]   (default: all)
+# TRACE runner. Usage: ./run.sh [all|setup|data|eval|api|test|db-up|db-down|db-init|db-logs]   (default: all)
 #   setup  create .venv and install dependencies
 #   data   generate SYNTHETIC dataset (skipped if it already exists; FORCE=1 to regenerate)
 #   eval   run the four experiments -> experiments/results.json
 #   api    start the API + viewer at http://localhost:${PORT:-8000}
+#   db-up  start local PostgreSQL (Docker, docker-compose.yml)
+#   db-init create PostgreSQL tables (python -m backend.app.core.init_db)
+#   db-down stop local PostgreSQL   db-logs tail its logs
 #   all    setup + data + eval + api
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -42,6 +45,18 @@ evaluate() {
   echo "[eval] results written to experiments/results.json"
 }
 
+compose() { docker compose "$@" 2>/dev/null || docker-compose "$@"; }
+
+db_up() {
+  compose up -d postgres
+  echo "[db] PostgreSQL starting (port from .env/docker-compose.yml; volume: trace_pgdata)"
+}
+
+db_init() {
+  activate
+  python -m backend.app.core.init_db
+}
+
 api() {
   activate
   echo "[api] viewer: http://localhost:$PORT   docs: http://localhost:$PORT/docs"
@@ -69,6 +84,10 @@ case "${1:-all}" in
   eval) evaluate ;;
   api) api ;;
   test) smoke ;;
+  db-up) db_up ;;
+  db-down) compose down ;;
+  db-logs) compose logs -f postgres ;;
+  db-init) db_init ;;
   all) setup; data; evaluate; api ;;
-  *) echo "usage: $0 [all|setup|data|eval|api|test]"; exit 1 ;;
+  *) echo "usage: $0 [all|setup|data|eval|api|test|db-up|db-down|db-init|db-logs]"; exit 1 ;;
 esac
