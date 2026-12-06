@@ -1,6 +1,6 @@
 # TRACE — Work Done
 
-Status: **Milestone 1 complete** (end-to-end MVP pipeline working) + **PostgreSQL persistence complete** (local Docker Postgres, write + DB-backed reads after restart). Last updated: 2026-12-06.
+Status: **Milestone 1 complete** (end-to-end MVP pipeline working) + **PostgreSQL persistence complete** (Supabase hosted Postgres — the only database; write + DB-backed reads after restart). Last updated: 2026-12-06.
 
 The full story is in `context.md`; the system design is in `architecture.md`; what remains is in `whattodo.md`.
 
@@ -13,7 +13,7 @@ The full story is in `context.md`; the system design is in `architecture.md`; wh
 - [x] Product framing: analyst-support B2B enterprise platform (never freezes accounts or declares criminality).
 - [x] Repository structure (`backend/`, `intelligence/`, `frontend/`, `datasets/`, `experiments/`, `docs/`).
 - [x] `context.md` handoff document and `README.md` with run instructions, results and limitations.
-- [x] `run.sh` runner: `all | setup | data | eval | api | test | db-up | db-down | db-init | db-logs`.
+- [x] `run.sh` runner: `all | setup | data | eval | api | test | db-init`.
 - [x] Python virtual environment (`.venv`, Python 3.13) with backend dependencies installed.
 
 ## 2. Data layer
@@ -83,26 +83,26 @@ Network level: ring recall = 1.00, mean best Jaccard = 0.75, networks detected =
 
 > These figures are optimistic: synthetic data, one seed, and chain parameters were tuned after viewing results on the same dataset. Always regenerate from `experiments/results.json` rather than quoting this file.
 
-## 6. PostgreSQL persistence (local, Docker)
+## 6. PostgreSQL persistence (Supabase hosted — only database)
 
-Decision: started **local PostgreSQL 16 via Docker**, then switched to **Supabase hosted PostgreSQL** as primary (Session pooler `DATABASE_URL`); local Docker remains an optional fallback only, not in the write path when `DATABASE_URL` points to Supabase. Supabase API keys live only in the git-ignored local `.env`. Neo4j is planned next, also local.
+Decision: **Supabase hosted PostgreSQL** via Session-pooler `DATABASE_URL`. There is no on-machine database (the earlier setup was removed completely — no service, volume, or fallback config). Supabase API keys live only in the git-ignored local `.env`. Neo4j is planned next.
 
-- [x] Local infrastructure — `docker-compose.yml`: `postgres:16-alpine` service `trace-postgres`, healthcheck (`pg_isready`), persistent volume `trace_pgdata`, port from `POSTGRES_PORT` in `.env` (default 5432).
-- [x] Config — `.env.example` committed (`.env` git-ignored, `!.env.example` exception in `.gitignore`); `DATABASE_URL` defaults to `postgresql+psycopg://trace:trace@localhost:5432/trace` and accepts `postgres://`/`postgresql://` URLs (normalised to psycopg v3).
+- [x] Hosted infrastructure — Supabase managed Postgres reached via its pooler `DATABASE_URL` in `.env`; tables created with `./run.sh db-init`. No local database process/service is run.
+- [x] Config — `.env.example` committed (`.env` git-ignored, `!.env.example` exception in `.gitignore`) with Supabase placeholders only; real `DATABASE_URL` (pooler URI) and API keys exist solely in the local `.env`. `postgres://`/`postgresql://` URLs are normalised to psycopg v3 in code.
 - [x] Dependencies — `sqlalchemy`, `psycopg[binary]`, `python-dotenv` added to `backend/requirements.txt`.
 - [x] Connection layer — `backend/app/core/database.py`: engine (`pool_pre_ping`), `SessionLocal`, declarative `Base`, `get_db`, `init_db()` (`create_all`), `db_status()` (`SELECT 1`, never raises); repo-root `.env` loaded when available.
 - [x] Schema — `backend/app/models/tables.py` (10 tables): `datasets`, `accounts` (composite PK `dataset_id + account_id`), `transactions` (composite FKs to accounts, unique per dataset+`transaction_id`, indexes on accounts/timestamp), `analyses`, `account_features` (behaviour features + TAMR `Sg/Sb/St/Sf/c_* /R` + community + `ev_depth` + `factors` JSONB), `network_alerts`, `network_members`, `evidence` (chain/cycle `tx_ids` JSONB), `investigations` (table ready ahead of cases endpoints), `audit_logs`.
 - [x] Write path — `backend/app/services/persistence.py::save_dataset/save_analysis`: bulk inserts (accounts before transactions for FK integrity), features/networks/members/evidence/audit rows; idempotent per id. Wired into upload/analysis in `main.py` as best-effort dual-write (failures logged, never fatal).
 - [x] Read path — `load_dataset`/`load_analysis` rebuild the pipeline result (transactions DataFrame, scores DataFrame, networks, evidence maps, factors, graph) from PostgreSQL on an in-memory cache miss, so `dataset_id`/`analysis_id` keep working after an API restart. In-memory storage remains only as fallback when PostgreSQL is unreachable.
 - [x] Table creation at startup (`main.py` startup hook + lazy ensure in `_persist`, so TestClient without lifespan also works); `GET /api/health` reports DB status without leaking credentials.
-- [x] Runner commands — `./run.sh db-up|db-down|db-init|db-logs` (`db-init` = `python -m backend.app.core.init_db`, prints the 10 tables).
-- [x] Manual inspection documented — psql via `docker compose exec postgres psql -U trace -d trace` (`\dt`, `\d <table>` for schema, SQL counts/queries for results) and GUI connection params (host `localhost`, port from `.env`, db/user/password `trace`); see `README.md` §Database. There is no in-app DB browser page yet.
+- [x] Runner command — `./run.sh db-init` (`python -m backend.app.core.init_db`, prints the 10 tables).
+- [x] Manual inspection documented — Supabase Dashboard Table Editor (`public` schema), psql over the pooler `DATABASE_URL` from `.env` (`\dt`, `\d <table>` for schema, SQL counts/queries for results), or a GUI client using the Supabase connection details; see `README.md` §Database. There is no in-app DB browser page yet.
 - [x] Verified:
   - `./run.sh db-init` → `PostgreSQL tables ready (10): ...`
   - `./run.sh test` → `[test] OK: 6 networks detected`; per run persisted **40,637 transactions, 2,000 accounts, 2,000 account_features, 6 network_alerts, 102 evidence rows (91 chain + 11 cycle)** (counts accumulate across runs in a dev DB).
   - DB-down fallback: with `DATABASE_URL` pointing at a dead port, `/api/health` reports `unavailable (in-memory fallback)` and upload still returns 200 from cache.
   - Restart survival: clearing `DATASETS`/`ANALYSES` in-process and querying the old `analysis_id` from PostgreSQL returned status, 6 networks, network detail, top alert (`ACC01935`, R=93.9), account card, neighbors and paths; re-running analysis on the old `dataset_id` also worked and persisted a new analysis.
-  - Supabase switch (2026-12-06): with real pooler `DATABASE_URL` in local `.env` only, `./run.sh db-init` created the 10 tables in Supabase and `./run.sh test` wrote directly to Supabase (verified counts: 1 dataset, 40,637 transactions, 2,000 account_features, 6 network_alerts NET001–NET006, 102 evidence). Cloud bulk inserts are slower (~2–3 min for 40k rows via pooler) than local Docker.
+  - Supabase switch (2026-12-06): with real pooler `DATABASE_URL` in local `.env` only, `./run.sh db-init` created the 10 tables in Supabase and `./run.sh test` wrote directly to Supabase (verified counts: 1 dataset, 40,637 transactions, 2,000 account_features, 6 network_alerts NET001–NET006, 102 evidence). Cloud bulk inserts take ~2–3 min for 40k rows via the pooler.
 
 Explicitly not part of this step: Neo4j load, Alembic migrations (schema is created with `create_all` for now), cases/report endpoints (table exists, endpoints do not).
 

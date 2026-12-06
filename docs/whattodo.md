@@ -9,7 +9,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 ## P0 — Finish the MVP contract
 
 ### Backend & persistence
-- [x] **PostgreSQL** persistence done (Supabase hosted Postgres via Session-pooler `DATABASE_URL` in local `.env`, local Docker fallback retained; SQLAlchemy schema for `accounts`, `transactions`, `account_features`, `network_alerts`, `investigations`, `evidence`, `audit_logs` + `datasets`/`analyses`/`network_members`; uploads/analyses written via `DATABASE_URL`, API cache-miss reads rebuilt from PostgreSQL so ids survive restarts; in-memory fallback retained when the DB is down).
+- [x] **PostgreSQL** persistence done (Supabase hosted Postgres via Session-pooler `DATABASE_URL` in local `.env` — the only database, no local Postgres; SQLAlchemy schema for `accounts`, `transactions`, `account_features`, `network_alerts`, `investigations`, `evidence`, `audit_logs` + `datasets`/`analyses`/`network_members`; uploads/analyses written via `DATABASE_URL`, API cache-miss reads rebuilt from PostgreSQL so ids survive restarts; in-memory fallback retained when the DB is down).
 - [ ] **Next:** load the transaction graph into local **Neo4j** (`(:Account)-[:TRANSFER]->(:Account)`, Docker service alongside Postgres) and use it for graph queries. Keep NetworkX for batch/algorithm work.
 - [ ] Replace `create_all` schema creation with **Alembic migrations** before the schema changes further (initial migration = current 10-table schema in `backend/app/models/tables.py`).
 - [ ] `POST /api/cases` — create an investigation case from a network/alert.
@@ -73,7 +73,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 
 - [ ] Automated tests: ingestion validation, graph signals, chain detection, TAMR fusion, API endpoints.
 - [ ] Automated regression tests for what is currently only manually verified: PostgreSQL persistence (upload/analysis rows land in DB), DB-down in-memory fallback (`/api/health` + upload still works), and restart survival (clear caches → old `analysis_id`/`dataset_id` still resolve from PostgreSQL).
-- [ ] (Optional) In-app database browser page (e.g. `/db` viewer): today the DB is inspected via psql (`\d`, SQL queries) or a GUI client (DBeaver/TablePlus, `localhost:<POSTGRES_PORT>`, db/user/pass `trace`); there is no DB page in the TRACE UI.
+- [ ] (Optional) In-app database browser page (e.g. `/db` viewer): today the DB is inspected via the Supabase Dashboard Table Editor, psql over the pooler `DATABASE_URL` (`\d`, SQL queries), or a GUI client using the Supabase connection details from `.env`; there is no DB page in the TRACE UI.
 - [ ] CI pipeline (lint + tests + eval smoke).
 - [ ] Viewer: remove CDN dependency (bundle Cytoscape locally), visual QA.
 - [ ] Scale check on million-row data before PaySim-sized runs (currently ~3–5 s at 40k transactions).

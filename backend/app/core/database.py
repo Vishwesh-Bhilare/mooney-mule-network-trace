@@ -1,9 +1,9 @@
-"""PostgreSQL connection handling (Supabase via DATABASE_URL, local Docker fallback).
+"""PostgreSQL connection handling (Supabase via DATABASE_URL — the only database).
 
-The app falls back to in-memory storage when PostgreSQL is unreachable, so a
-missing database never breaks the Milestone-1 demo flow. Point DATABASE_URL at
-any standard Postgres — Supabase (Session pooler, port 6543, recommended) or
-local Docker — and no code changes are needed. Supabase API keys
+The app falls back to in-memory storage when Supabase is unreachable, so a
+missing database never breaks the Milestone-1 demo flow. DATABASE_URL must
+point at the Supabase Session pooler (see repo-root .env, git-ignored).
+Supabase API keys
 (SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY / SUPABASE_SECRET_KEY) are read from
 the git-ignored repo-root .env for future API/auth use; the SQLAlchemy engine
 connects over the Postgres wire protocol via DATABASE_URL, never via API keys.
@@ -28,7 +28,10 @@ try:
 except Exception:  # pragma: no cover - dotenv is optional at runtime
     pass
 
-DEFAULT_URL = "postgresql+psycopg://trace:trace@localhost:5432/trace"
+DEFAULT_URL = (
+    "postgresql+psycopg://postgres.YOUR_PROJECT_REF:YOUR_DB_PASSWORD"
+    "@aws-0-YOUR_REGION.pooler.supabase.com:5432/postgres"
+)
 
 
 def _normalise_url(url: str) -> str:

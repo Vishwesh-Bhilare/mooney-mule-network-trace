@@ -90,7 +90,7 @@ uvicorn backend.app.main:app --reload         # http://localhost:8000  (docs at 
 
 Port can be overridden with `PORT=9000 ./run.sh api`.
 
-### Database — Supabase PostgreSQL (local Docker fallback)
+### Database — Supabase PostgreSQL (only database)
 
 ```bash
 cp .env.example .env   # fill Supabase values; .env is git-ignored, never commit keys
@@ -106,11 +106,9 @@ keys** (Project Settings → API) into `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KE
 (Dashboard → Connect) into `DATABASE_URL`
 (`postgresql+psycopg://postgres.<ref>:<db-password>@aws-0-<region>.pooler.supabase.com:6543/postgres`).
 The app connects to the database over the Postgres wire protocol via
-`DATABASE_URL` (API keys are not used by the SQLAlchemy engine). `./run.sh db-up`
-still starts a local Docker PostgreSQL (`trace_pgdata` volume,
-`./run.sh db-down|db-logs`) as fallback — point `DATABASE_URL` at
-`postgresql+psycopg://trace:trace@localhost:5432/trace` (adjust `POSTGRES_PORT`
-in `.env` if 5432 is taken) to use it.
+`DATABASE_URL` (API keys are not used by the SQLAlchemy engine). There is no
+local database — records are written directly to Supabase; inspect them in
+Dashboard → Table Editor (`public` schema).
 
 Uploads and analyses are written to PostgreSQL; on a cache miss the
 API rebuilds datasets/analyses from PostgreSQL, so `dataset_id`/`analysis_id`

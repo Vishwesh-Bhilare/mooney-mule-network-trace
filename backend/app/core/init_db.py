@@ -1,10 +1,10 @@
-"""Create PostgreSQL tables. Usage (from repo root):
+"""Create PostgreSQL tables in Supabase. Usage (from repo root):
 
-    ./run.sh db-up        # start local Postgres (Docker)
     python -m backend.app.core.init_db
+    # or: ./run.sh db-init
 
-DATABASE_URL (repo-root .env or environment) selects the target database;
-the default is the local Docker Postgres on localhost:5432.
+DATABASE_URL (repo-root .env or environment) must point at the Supabase
+Session pooler; there is no local database.
 """
 from __future__ import annotations
 
