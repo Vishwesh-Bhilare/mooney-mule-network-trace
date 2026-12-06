@@ -46,7 +46,7 @@ The full story is in `context.md`; the system design is in `architecture.md`; wh
 
 ## 4. Backend API + viewer
 
-- [x] FastAPI app (`backend/app/main.py`) with PostgreSQL persistence + in-memory cache/fallback (see §6):
+- [x] FastAPI app (`backend/app/main.py`) with Supabase PostgreSQL persistence + in-memory cache (fallback only if Supabase is unreachable; see §6):
   - `POST /api/data/upload`
   - `POST /api/analysis/run`
   - `GET /api/health` (PostgreSQL status: `postgresql` or `unavailable (in-memory fallback)`)
@@ -92,7 +92,7 @@ Decision: **Supabase hosted PostgreSQL** via Session-pooler `DATABASE_URL`. Ther
 - [x] Dependencies — `sqlalchemy`, `psycopg[binary]`, `python-dotenv` added to `backend/requirements.txt`.
 - [x] Connection layer — `backend/app/core/database.py`: engine (`pool_pre_ping`), `SessionLocal`, declarative `Base`, `get_db`, `init_db()` (`create_all`), `db_status()` (`SELECT 1`, never raises); repo-root `.env` loaded when available.
 - [x] Schema — `backend/app/models/tables.py` (10 tables): `datasets`, `accounts` (composite PK `dataset_id + account_id`), `transactions` (composite FKs to accounts, unique per dataset+`transaction_id`, indexes on accounts/timestamp), `analyses`, `account_features` (behaviour features + TAMR `Sg/Sb/St/Sf/c_* /R` + community + `ev_depth` + `factors` JSONB), `network_alerts`, `network_members`, `evidence` (chain/cycle `tx_ids` JSONB), `investigations` (table ready ahead of cases endpoints), `audit_logs`.
-- [x] Write path — `backend/app/services/persistence.py::save_dataset/save_analysis`: bulk inserts (accounts before transactions for FK integrity), features/networks/members/evidence/audit rows; idempotent per id. Wired into upload/analysis in `main.py` as best-effort dual-write (failures logged, never fatal).
+- [x] Write path — `backend/app/services/persistence.py::save_dataset/save_analysis`: bulk inserts directly to Supabase (accounts before transactions for FK integrity), features/networks/members/evidence/audit rows; idempotent per id. Wired into upload/analysis in `main.py` as best-effort writes (failures logged, never fatal; in-memory cache then serves the session).
 - [x] Read path — `load_dataset`/`load_analysis` rebuild the pipeline result (transactions DataFrame, scores DataFrame, networks, evidence maps, factors, graph) from PostgreSQL on an in-memory cache miss, so `dataset_id`/`analysis_id` keep working after an API restart. In-memory storage remains only as fallback when PostgreSQL is unreachable.
 - [x] Table creation at startup (`main.py` startup hook + lazy ensure in `_persist`, so TestClient without lifespan also works); `GET /api/health` reports DB status without leaking credentials.
 - [x] Runner command — `./run.sh db-init` (`python -m backend.app.core.init_db`, prints the 10 tables).
@@ -103,8 +103,9 @@ Decision: **Supabase hosted PostgreSQL** via Session-pooler `DATABASE_URL`. Ther
   - DB-down fallback: with `DATABASE_URL` pointing at a dead port, `/api/health` reports `unavailable (in-memory fallback)` and upload still returns 200 from cache.
   - Restart survival: clearing `DATASETS`/`ANALYSES` in-process and querying the old `analysis_id` from PostgreSQL returned status, 6 networks, network detail, top alert (`ACC01935`, R=93.9), account card, neighbors and paths; re-running analysis on the old `dataset_id` also worked and persisted a new analysis.
   - Supabase switch (2026-12-06): with real pooler `DATABASE_URL` in local `.env` only, `./run.sh db-init` created the 10 tables in Supabase and `./run.sh test` wrote directly to Supabase (verified counts: 1 dataset, 40,637 transactions, 2,000 account_features, 6 network_alerts NET001–NET006, 102 evidence). Cloud bulk inserts take ~2–3 min for 40k rows via the pooler.
+- [x] **Local database removed completely (2026-12-06):** Docker database service/compose file, container, network and volume deleted; local fallback lines stripped from `.env` (verified 0 localhost / `POSTGRES_*` lines; `.env` now contains only Supabase settings) and from `.env.example`/code/`run.sh` (only `./run.sh db-init` remains) and docs; code default is a Supabase template URL. Verified with the local container gone: `GET /api/health` → `{"status": "ok", "database": "postgresql"}` against Supabase, proving records are written directly to Supabase with nothing running on-machine.
 
-Explicitly not part of this step: Neo4j load, Alembic migrations (schema is created with `create_all` for now), cases/report endpoints (table exists, endpoints do not).
+Explicitly not part of this step: Neo4j load, Alembic migrations (schema is created with `create_all` for now), cases/report endpoints (table exists, endpoints do not), in-app database browser page.
 
 ---
 

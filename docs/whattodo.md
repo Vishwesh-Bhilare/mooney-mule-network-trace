@@ -10,12 +10,12 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 
 ### Backend & persistence
 - [x] **PostgreSQL** persistence done (Supabase hosted Postgres via Session-pooler `DATABASE_URL` in local `.env` — the only database, no local Postgres; SQLAlchemy schema for `accounts`, `transactions`, `account_features`, `network_alerts`, `investigations`, `evidence`, `audit_logs` + `datasets`/`analyses`/`network_members`; uploads/analyses written via `DATABASE_URL`, API cache-miss reads rebuilt from PostgreSQL so ids survive restarts; in-memory fallback retained when the DB is down).
-- [ ] **Next:** load the transaction graph into local **Neo4j** (`(:Account)-[:TRANSFER]->(:Account)`, Docker service alongside Postgres) and use it for graph queries. Keep NetworkX for batch/algorithm work.
+- [ ] **Next:** load the transaction graph into **Neo4j** (`(:Account)-[:TRANSFER]->(:Account)`) and use it for graph queries. Deployment still to decide (local Docker service for Neo4j only, or Neo4j Aura cloud) — there is currently no on-machine database service at all; Supabase remains the only database until this is decided. Keep NetworkX for batch/algorithm work.
 - [ ] Replace `create_all` schema creation with **Alembic migrations** before the schema changes further (initial migration = current 10-table schema in `backend/app/models/tables.py`).
 - [ ] `POST /api/cases` — create an investigation case from a network/alert.
 - [ ] `GET /api/cases/{id}/report` — generate an investigation report from stored evidence (accounts, paths, patterns, anomaly factors, risk components).
 - [~] Split `backend/app/main.py`: partially done — `core/database.py`, `models/tables.py` and `services/persistence.py` extracted. Remaining: move routes into `api/` and add pydantic request/response models in `schemas/` for every route.
-- [ ] Background jobs for long analyses (Celery + Redis) once data outgrows the synchronous ~3 s run.
+- [ ] Background jobs for long analyses (Celery + Redis): pipeline compute is ~3 s at 40k transactions, but end-to-end `./run.sh test` against Supabase took ~2m46s (cloud bulk inserts via the pooler), so persistence — not compute — is the current bottleneck to async-ify/batch.
 
 ### Frontend (Next.js + TypeScript)
 - [ ] Scaffold the Next.js app (`frontend/`) with the design direction: deep navy/black, clean typography, subtle borders, cyan = normal, amber = suspicious, red = high-priority, minimal animation, no generic AI gradients.
@@ -76,7 +76,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 - [ ] (Optional) In-app database browser page (e.g. `/db` viewer): today the DB is inspected via the Supabase Dashboard Table Editor, psql over the pooler `DATABASE_URL` (`\d`, SQL queries), or a GUI client using the Supabase connection details from `.env`; there is no DB page in the TRACE UI.
 - [ ] CI pipeline (lint + tests + eval smoke).
 - [ ] Viewer: remove CDN dependency (bundle Cytoscape locally), visual QA.
-- [ ] Scale check on million-row data before PaySim-sized runs (currently ~3–5 s at 40k transactions).
+- [ ] Scale check on million-row data before PaySim-sized runs (compute ~3–5 s at 40k transactions; end-to-end with Supabase inserts ~2m46s at 40k — measure pooler insert throughput/batch size before scaling).
 - [ ] Keep datasets, credentials and sensitive records out of Git.
 
 ---
@@ -94,8 +94,9 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 
 ## Demo-critical order (recommended)
 
-1. Frontend scaffold + Overview + Network Explorer against the real API.
-2. Cases + report endpoint (so the Investigation Workspace has something to show).
-3. Investigation Workspace + Model Evaluation screens.
-4. Multi-seed evaluation with CIs (protects every number on the slides).
-5. One differentiator demonstrably working end-to-end (evolution or fingerprinting).
+1. Neo4j graph load (next persistence step; deployment decision in the P0 item above) — or cases + report endpoint first if the demo story needs the Investigation Workspace sooner.
+2. Frontend scaffold + Overview + Network Explorer against the real API.
+3. Cases + report endpoint (so the Investigation Workspace has something to show).
+4. Investigation Workspace + Model Evaluation screens.
+5. Multi-seed evaluation with CIs (protects every number on the slides).
+6. One differentiator demonstrably working end-to-end (evolution or fingerprinting).
