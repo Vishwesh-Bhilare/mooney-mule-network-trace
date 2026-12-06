@@ -50,6 +50,12 @@ export type Neighbor = { account: string; risk: number | null; transfers: number
 export type Neighbors = { account: string; out: Neighbor[]; in: Neighbor[] };
 export type CaseRow = { id: string; title: string; status: string };
 
+export type PathHit = {
+  hops: number; total_hours: number;
+  transfers: { transaction_id: string; source: string; target: string; amount: number; timestamp: string }[];
+};
+export type PathsResp = { note: string; paths: PathHit[] };
+
 const q = encodeURIComponent;
 export const api = {
   analyses: () => get<AnalysisRow[]>("/api/analyses?limit=50"),
@@ -59,4 +65,6 @@ export const api = {
   neighbors: (did: string, acct: string, limit = 15) =>
     get<Neighbors>(`/api/graph/accounts/${q(acct)}/neighbors?dataset_id=${q(did)}&limit=${limit}`),
   openCase: (aid: string, nid: string) => post<CaseRow>("/api/cases", { analysis_id: aid, network_id: nid }),
+  paths: (did: string, s: string, t: string, hops = 4) =>
+    get<PathsResp>(`/api/graph/paths?dataset_id=${q(did)}&source=${q(s)}&target=${q(t)}&max_hops=${hops}`),
 };

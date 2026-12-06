@@ -38,3 +38,6 @@ th,td{padding:6px 4px;border-bottom:1px solid var(--line)}
 .net:hover,.net.on{border-color:var(--cyan)}
 .badge{font-size:11px;padding:1px 6px;border-radius:10px;border:1px solid var(--line);color:var(--mute)}
 ul{padding-left:18px;margin:4px 0}
+.toolbar{position:absolute;top:10px;left:10px;z-index:2;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.legend{font-size:11px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px}

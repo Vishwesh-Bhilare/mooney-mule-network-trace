@@ -21,7 +21,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 ### Frontend (Next.js + TypeScript)
 - [x] Scaffold the Next.js app (`frontend/`) with the design direction: deep navy/black, clean typography, subtle borders, cyan = normal, amber = suspicious, red = high-priority, minimal animation, no generic AI gradients.
 - [x] **Intelligence Overview** screen: transactions analysed, networks detected, high-priority alerts, accounts requiring investigation, network activity charts.
-- [~] **Network Explorer**: done: Cytoscape graph, risk colours, transfer edges, account expansion (Neo4j), open case. Remaining: community highlighting, time filters, path tracing.
+- [~] **Network Explorer**: done: Cytoscape graph, risk colours, transfer edges, account expansion (Neo4j), path tracing (Neo4j), community colouring, open case. Remaining: time filters (needs per-edge timestamps in `/api/networks/{id}`).
 - [ ] **Account Intelligence**: transaction history, incoming/outgoing volume, behavioural analysis, connected accounts, risk breakdown.
 - [ ] **Investigation Workspace**: transaction paths, evidence timeline, analyst notes, case status, report generation.
 - [ ] **Model Evaluation**: precision, recall, PR-AUC, network recall, algorithm comparison (all values from computed results only).
@@ -95,7 +95,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 
 ## Demo-critical order (recommended)
 
-1. Finish the Network Explorer (community highlighting, time filters, path tracing); scaffold, Overview and the Explorer basics are in.
+1. Account Intelligence screen (reuse `/api/accounts/{id}`) and the Investigation Workspace; Explorer time filters later.
 2. Investigation Workspace (cases, paths, evidence timeline, notes) + Model Evaluation screens.
 3. Multi-seed evaluation with CIs (protects every number on the slides).
 4. One differentiator demonstrably working end-to-end (evolution or fingerprinting).
