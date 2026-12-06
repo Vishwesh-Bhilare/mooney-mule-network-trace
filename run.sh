@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# TRACE runner. Usage: ./run.sh [all|setup|data|eval|api|test|db-init]   (default: all)
+# TRACE runner. Usage: ./run.sh [all|setup|data|eval|api|test|db-init|neo4j-up|neo4j-load|neo4j-down]   (default: all)
 #   setup  create .venv and install dependencies
 #   data   generate SYNTHETIC dataset (skipped if it already exists; FORCE=1 to regenerate)
 #   eval   run the four experiments -> experiments/results.json
 #   api    start the API + viewer at http://localhost:${PORT:-8000}
 #   db-init create Supabase PostgreSQL tables (python -m backend.app.core.init_db)
+#   neo4j-up   start local Neo4j (docker compose; Browser http://localhost:7474)
+#   neo4j-load load the synthetic dataset + analysis into Neo4j (extra args pass through)
+#   neo4j-down stop local Neo4j (data volume kept)
 #   all    setup + data + eval + api
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -48,6 +51,20 @@ db_init() {
   python -m backend.app.core.init_db
 }
 
+neo4j_up() {
+  docker compose up -d
+  echo "[neo4j] Browser: http://localhost:7474  Bolt: bolt://localhost:7687 (creds: NEO4J_USER/NEO4J_PASSWORD in .env)"
+}
+
+neo4j_down() {
+  docker compose down
+}
+
+neo4j_load() {
+  activate
+  python -m backend.app.core.load_neo4j "$@"
+}
+
 api() {
   activate
   echo "[api] viewer: http://localhost:$PORT   docs: http://localhost:$PORT/docs"
@@ -76,6 +93,9 @@ case "${1:-all}" in
   api) api ;;
   test) smoke ;;
   db-init) db_init ;;
+  neo4j-up) neo4j_up ;;
+  neo4j-down) neo4j_down ;;
+  neo4j-load) shift; neo4j_load "$@" ;;
   all) setup; data; evaluate; api ;;
-  *) echo "usage: $0 [all|setup|data|eval|api|test|db-init]"; exit 1 ;;
+  *) echo "usage: $0 [all|setup|data|eval|api|test|db-init|neo4j-up|neo4j-load|neo4j-down]"; exit 1 ;;
 esac

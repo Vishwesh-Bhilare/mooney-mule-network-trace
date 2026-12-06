@@ -65,7 +65,7 @@ Implemented:
 - FastAPI app with in-memory storage (`backend/app/main.py`)
 - Minimal viewer (`frontend/viewer.html`)
 
-**Not built yet:** PostgreSQL and Neo4j persistence, cases and report generation (`POST /api/cases`, `GET /api/cases/{id}/report`), network evolution / graph snapshot comparison, account behavioural fingerprinting over time, model benchmarking dashboard, local LLM investigation assistant, the full Next.js UI (overview, account intelligence, investigation workspace, model evaluation screens), XGBoost and graph neural network experiments, tests and CI.
+**Not built yet:** cases and report generation (`POST /api/cases`, `GET /api/cases/{id}/report`), API graph queries served from Neo4j (local graph load is done — `./run.sh neo4j-up|neo4j-load`; Supabase PostgreSQL is the record of truth), automatic dual-write of analyses to Neo4j, network evolution / graph snapshot comparison, account behavioural fingerprinting over time, model benchmarking dashboard, local LLM investigation assistant, the full Next.js UI (overview, account intelligence, investigation workspace, model evaluation screens), XGBoost and graph neural network experiments, tests and CI.
 
 ## 5. Repository map
 
@@ -127,7 +127,7 @@ Datasets:
 
 - Directed temporal graph `G(t) = (V, E(t), X(t))`. V = accounts, E = transfers `(u, v, amount, timestamp, channel)`.
 - Pipeline graph: `networkx.DiGraph` aggregated per account pair (summed amount, count, first and last time). Raw transactions stay in the DataFrame (to move to PostgreSQL).
-- Planned Neo4j schema: `(:Account {account_id, account_type, created_at, risk_score})-[:TRANSFER {transaction_id, amount, timestamp, channel}]->(:Account)`.
+- Neo4j schema (implemented, local Docker mirror; Supabase stays record of truth): `(:Account {dataset_id, account_id, account_type, created_at, risk, sg/sb/st/sf, community, ev_depth, in_temporal_cycle})-[:TRANSFER {dataset_id, transaction_id, amount, timestamp, t, transaction_type, channel}]->(:Account)`, plus `(:Account)-[:IN_NETWORK {risk}]->(:Network {...})`. Loaded explicitly via `./run.sh neo4j-load` (CSV or Supabase ids), replace-per-dataset.
 - Planned analysis windows: 1h, 24h, 7d, 30d (not yet implemented as snapshots).
 
 ## 9. How detection works
@@ -194,7 +194,7 @@ Network level: 6 networks found, one per planted ring, mean Jaccard 0.75, mean p
 |---|---|---|
 | Dev 1 | Graph algorithms | Snapshot comparison for network evolution (1h/24h/7d/30d windows); temporal motifs; reduce false chains; test on AMLSim |
 | Dev 2 | ML and risk fusion | Multi-seed evaluation with confidence intervals; add LOF; chronological split; calibrate network coefficients on held-out scenarios; behavioural fingerprints over time |
-| Dev 3 | Backend and data | PostgreSQL tables (accounts, transactions, account_features, network_alerts, investigations, evidence, audit_logs); Neo4j load; cases and report endpoints; split `main.py` into api/services/schemas; background jobs if needed |
+| Dev 3 | Backend and data | PostgreSQL tables (accounts, transactions, account_features, network_alerts, investigations, evidence, audit_logs) ✅; Neo4j graph load ✅ (local Docker); next: cases and report endpoints, API Cypher queries, split `main.py` into api/services/schemas; background jobs if needed |
 | Dev 4 | Frontend | Next.js + TypeScript app using real API responses only; the five screens below; Cytoscape.js network explorer; Recharts |
 
 Frontend screens: Intelligence Overview, Network Explorer, Account Intelligence, Investigation Workspace, Model Evaluation (metrics must come from computed results).

@@ -90,7 +90,7 @@ uvicorn backend.app.main:app --reload         # http://localhost:8000  (docs at 
 
 Port can be overridden with `PORT=9000 ./run.sh api`.
 
-### Database — Supabase PostgreSQL (only database)
+### Database — Supabase PostgreSQL (record of truth) + local Neo4j graph mirror
 
 ```bash
 cp .env.example .env   # fill Supabase values; .env is git-ignored, never commit keys
@@ -116,7 +116,24 @@ keep working after a restart (the in-memory cache is only a fallback when
 PostgreSQL is unreachable — `GET /api/health` reports DB status). Existing
 local data is **not** auto-migrated: run `./run.sh test` (or upload+analyse)
 to populate Supabase, or dump/restore — see `docs/context.md` Decisions log.
-Neo4j graph load is the next step.
+
+**Neo4j (local Docker, graph mirror):** Supabase remains the only *record-of-truth*
+database; Neo4j mirrors the account/transfer graph for graph queries (the
+NetworkX pipeline is unchanged). Set `NEO4J_USER`/`NEO4J_PASSWORD` in `.env`, then:
+
+```bash
+./run.sh neo4j-up     # docker compose up -d neo4j (Browser: http://localhost:7474, Bolt: 7687)
+./run.sh neo4j-load   # load synthetic_v1 + its pipeline analysis into Neo4j
+                      #   or: --dataset-id <supabase-id> [--analysis-id <id>]  |  --no-analyse
+./run.sh neo4j-down   # stop (named volume keeps the graph)
+```
+
+Schema is dataset-scoped — `(:Account {dataset_id, account_id, risk, sg/sb/st/sf, …})`,
+`[:TRANSFER {transaction_id, amount, timestamp, t, channel}]`,
+`(:Account)-[:IN_NETWORK]->(:Network {network_id, risk, …})` — and loads are
+replace-per-dataset (idempotent). Verified load: 2,000 accounts, 40,637 transfers,
+6 networks. `GET /api/health` reports `neo4j: available|unavailable`; the API does
+not dual-write on analysis yet (load is an explicit step).
 
 ### Demo flow
 
@@ -195,7 +212,7 @@ Full numbers are in `experiments/results.json` (AMLSim run: `experiments/results
 ```
 .
 ├── backend/                 FastAPI app + requirements
-│   └── app/main.py
+│   └── app/main.py          (+ core/ Supabase & Neo4j config, services/ persistence + graph load)
 ├── intelligence/            all detection logic (importable package)
 │   ├── ingestion/           loader.py, generator.py, amlsim_adapter.py
 │   ├── graph/               signals.py
@@ -209,7 +226,8 @@ Full numbers are in `experiments/results.json` (AMLSim run: `experiments/results
 ├── datasets/                NOT committed (see .gitignore)
 ├── experiments/             results.json, results_amlsim.json
 ├── docs/                    architecture, context, workdone, whattodo, run.sh
-├── run.sh                   all | setup | data | eval | api | test
+├── docker-compose.yml       local Neo4j service only (Supabase stays hosted)
+├── run.sh                   all | setup | data | eval | api | test | db-init | neo4j-up/load/down
 └── README.md
 ```
 
@@ -233,7 +251,7 @@ Milestone 1 is complete end to end: upload → validate → graph → chains/cyc
 
 Next up (see [`docs/whattodo.md`](docs/whattodo.md)):
 
-- PostgreSQL persistence ✅ (schema + write + DB-backed reads after restart) — next: Neo4j load, cases and report endpoints
+- PostgreSQL persistence ✅ (schema + write + DB-backed reads after restart); Neo4j graph mirror ✅ (local Docker + explicit load) — next: cases and report endpoints, API graph queries against Neo4j
 - Full Next.js investigation UI (overview, network explorer, account intelligence, workspace, model evaluation)
 - Network behaviour fingerprinting and network evolution detection
 - Evidence-first AI investigation assistant (local LLM summarising stored evidence only)

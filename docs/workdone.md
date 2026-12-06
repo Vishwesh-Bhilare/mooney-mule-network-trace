@@ -1,6 +1,6 @@
 # TRACE — Work Done
 
-Status: **Milestone 1 complete** (end-to-end MVP pipeline working) + **PostgreSQL persistence complete** (Supabase hosted Postgres — the only database; write + DB-backed reads after restart). Last updated: 2026-12-06.
+Status: **Milestone 1 complete** (end-to-end MVP pipeline working) + **PostgreSQL persistence complete** (Supabase hosted Postgres — record of truth; write + DB-backed reads after restart) + **Neo4j graph mirror complete** (local Docker; explicit load). Last updated: 2026-12-06.
 
 The full story is in `context.md`; the system design is in `architecture.md`; what remains is in `whattodo.md`.
 
@@ -105,10 +105,28 @@ Decision: **Supabase hosted PostgreSQL** via Session-pooler `DATABASE_URL`. Ther
   - Supabase switch (2026-12-06): with real pooler `DATABASE_URL` in local `.env` only, `./run.sh db-init` created the 10 tables in Supabase and `./run.sh test` wrote directly to Supabase (verified counts: 1 dataset, 40,637 transactions, 2,000 account_features, 6 network_alerts NET001–NET006, 102 evidence). Cloud bulk inserts take ~2–3 min for 40k rows via the pooler.
 - [x] **Local database removed completely (2026-12-06):** Docker database service/compose file, container, network and volume deleted; local fallback lines stripped from `.env` (verified 0 localhost / `POSTGRES_*` lines; `.env` now contains only Supabase settings) and from `.env.example`/code/`run.sh` (only `./run.sh db-init` remains) and docs; code default is a Supabase template URL. Verified with the local container gone: `GET /api/health` → `{"status": "ok", "database": "postgresql"}` against Supabase, proving records are written directly to Supabase with nothing running on-machine.
 
-Explicitly not part of this step: Neo4j load, Alembic migrations (schema is created with `create_all` for now), cases/report endpoints (table exists, endpoints do not), in-app database browser page.
+Explicitly not part of this step: Neo4j load (done next, §7), Alembic migrations (schema is created with `create_all` for now), cases/report endpoints (table exists, endpoints do not), in-app database browser page.
+
+---
+
+## 7. Neo4j graph mirror (local Docker — implemented 2026-12-06)
+
+Decision: **local Docker service for Neo4j only** (`neo4j:5`, container `trace-neo4j`, named volumes `neo4j_data`/`neo4j_logs`); Supabase PostgreSQL stays the record of truth and NetworkX still runs the batch pipeline. Credentials (`NEO4J_USER`/`NEO4J_PASSWORD`/`NEO4J_URI=bolt://localhost:7687`) live only in the git-ignored `.env`; `.env.example` carries placeholders.
+
+- [x] **Infra** — `docker-compose.yml` (Browser :7474, Bolt :7687, `cypher-shell` healthcheck, 512m/1G heap) + `./run.sh neo4j-up|neo4j-load|neo4j-down`. Verified: container healthy, server 5.26.34, Browser HTTP 200.
+- [x] **Connection layer** — `backend/app/core/graph_database.py`: driver from `.env`, `neo4j_status()` never raises; `GET /api/health` now reports `neo4j: available|unavailable` alongside the PostgreSQL status. Official `neo4j` driver added to `backend/requirements.txt`.
+- [x] **Loader** — `backend/app/services/graph_persistence.py::load_graph` + CLI `backend/app/core/load_neo4j.py` (`./run.sh neo4j-load`):
+  - Schema (dataset-scoped, uniqueness on `(dataset_id, account_id)` / `(dataset_id, analysis_id, network_id)`): `(:Account {dataset_id, account_id, account_type, created_at, first_seen, last_seen, risk, sg, sb, st, sf, community, community_size, ev_depth, in_temporal_cycle})`, `[:TRANSFER {dataset_id, transaction_id, amount, timestamp, t, transaction_type, channel}]` (one relationship **per transaction**, `t` = epoch seconds for temporal range queries), `(:Account)-[:IN_NETWORK {risk}]->(:Network {...risk, mean_risk, p90_risk, coordination, internal_volume})`; indexes on `Account.risk` and `TRANSFER.t`.
+  - Replace-per-dataset (delete that dataset's nodes, then batched `UNWIND` writes in chunks of 2,000) ⇒ idempotent reloads. Sources: `--csv` (default synthetic_v1, runs the pipeline locally unless `--no-analyse`; sibling `accounts.csv` supplies `account_type`/`created_at`) or `--dataset-id` from Supabase (+ latest/given `--analysis-id` via `persistence.load_analysis`).
+- [x] **Verified**:
+  - `./run.sh neo4j-load` → `2000 accounts, 40637 transfers, 6 networks, 78 network members` (~8s), identical on re-run (idempotent).
+  - Cypher checks: constraints present; top-risk account `ACC01935` R=93.9 (matches the PostgreSQL-verified value); networks NET001–NET006 with risks 86.3…68.1; 11 accounts `in_temporal_cycle=true`; bounded cycle-pattern query `[:TRANSFER*3..6]` returns cycles; 2-hop neighbourhood of the top account = 1,447 accounts.
+  - `GET /api/health` → `{"status": "ok", "database": "postgresql", "neo4j": "available"}`.
+
+Explicitly not part of this step: API endpoints serving graph queries from Neo4j (paths/neighbours still NetworkX/PostgreSQL), automatic dual-write of API analyses to Neo4j (load is an explicit CLI step), Neo4j Aura deployment, evidence nodes.
 
 ---
 
 ## What is explicitly NOT done yet
 
-See `whattodo.md`. Highlights: Neo4j persistence/graph queries, cases/report endpoints, finishing the `main.py` split (api/schemas), Alembic migrations, Next.js UI, network evolution, behaviour fingerprinting, LLM investigation assistant, automated test suite/CI, multi-seed evaluation, XGBoost/GNN experiments.
+See `whattodo.md`. Highlights: API graph queries from Neo4j + analysis dual-write, cases/report endpoints, finishing the `main.py` split (api/schemas), Alembic migrations, Next.js UI, network evolution, behaviour fingerprinting, LLM investigation assistant, automated test suite/CI, multi-seed evaluation, XGBoost/GNN experiments.

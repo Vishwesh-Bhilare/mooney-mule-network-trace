@@ -1,0 +1,37 @@
+# TRACE — local Neo4j graph store (the only local service).
+# Supabase PostgreSQL remains the record of truth; Neo4j mirrors the
+# account/transfer graph for graph queries (NetworkX stays for batch analysis).
+#
+#   ./run.sh neo4j-up     start Neo4j  (Browser: http://localhost:7474)
+#   ./run.sh neo4j-load   load a dataset/analysis into Neo4j
+#   ./run.sh neo4j-down   stop Neo4j   (data volume kept; `docker compose down -v` wipes it)
+#
+# Credentials come from the repo-root .env (git-ignored): NEO4J_USER / NEO4J_PASSWORD.
+services:
+  neo4j:
+    image: neo4j:5
+    container_name: trace-neo4j
+    restart: unless-stopped
+    ports:
+      - "7474:7474"   # Neo4j Browser (http://localhost:7474)
+      - "7687:7687"   # Bolt (python driver / cypher-shell)
+    environment:
+      NEO4J_AUTH: "${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:?NEO4J_PASSWORD is not set — add it to .env (see .env.example)}"
+      NEO4J_dbms_memory_heap_initial__size: 512m
+      NEO4J_dbms_memory_heap_max__size: 1G
+      NEO4J_dbms_memory_pagecache_size: 512m
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-a", "bolt://localhost:7687",
+             "-u", "${NEO4J_USER:-neo4j}", "-p", "${NEO4J_PASSWORD}",
+             "RETURN 1 AS ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  neo4j_data:
+  neo4j_logs:

@@ -125,21 +125,25 @@ Directed temporal graph `G(t) = (V, E(t), X(t))`:
 
 The pipeline graph is a `networkx.DiGraph` aggregated per account pair (summed amount, count, first/last time). Raw transactions stay in the DataFrame. Planned analysis windows: 1h, 24h, 7d, 30d (not yet implemented as snapshots).
 
-### Persistence (PostgreSQL foundation implemented; Neo4j not yet)
+### Persistence (Supabase PostgreSQL + local Neo4j graph mirror)
 
 Supabase hosted PostgreSQL (Session pooler via `DATABASE_URL` in git-ignored `.env`; `./run.sh db-init`), SQLAlchemy models in `backend/app/models/tables.py`. No local database. Uploads persist `datasets`, `accounts`, `transactions`; analyses persist `analyses`, `account_features` (behaviour features + TAMR signals + factors), `network_alerts`/`network_members`, `evidence` (chain/cycle transaction IDs) and `audit_logs`. On an in-memory cache miss the API rebuilds dataset/analysis results from PostgreSQL (`backend/app/services/persistence.py::load_dataset/load_analysis`), so ids survive restarts; the cache remains as fallback if PostgreSQL is down (`GET /api/health` reports status). `investigations` table exists ahead of the cases endpoints.
 
 PostgreSQL tables: `datasets`, `accounts`, `transactions`, `analyses`, `account_features`, `network_alerts`, `network_members`, `investigations`, `evidence`, `audit_logs`.
 
-Neo4j schema:
+Neo4j (local Docker via `docker-compose.yml`, `./run.sh neo4j-up`; Browser :7474, Bolt :7687) is an explicit, replace-per-dataset mirror loaded by `backend/app/core/load_neo4j.py` + `backend/app/services/graph_persistence.py` — from a CSV (+ optional pipeline analysis) or from Supabase by `dataset_id`/`analysis_id`. It is **not** dual-written on every API analysis yet.
+
+Neo4j schema (dataset-scoped; uniqueness on `(dataset_id, account_id)` and `(dataset_id, analysis_id, network_id)`):
 
 ```cypher
-(:Account {account_id, account_type, created_at, risk_score})
-  -[:TRANSFER {transaction_id, amount, timestamp, channel}]->
+(:Account {dataset_id, account_id, account_type, created_at, first_seen, last_seen,
+           risk, sg, sb, st, sf, community, community_size, ev_depth, in_temporal_cycle})
+  -[:TRANSFER {dataset_id, transaction_id, amount, timestamp, t, transaction_type, channel}]->
 (:Account)
+(:Account)-[:IN_NETWORK {risk}]->(:Network {dataset_id, analysis_id, network_id, size, risk, mean_risk, p90_risk, coordination, internal_volume})
 ```
 
-PostgreSQL holds the records of truth; Neo4j holds relationships for graph queries; NetworkX is used for algorithm experimentation and batch analysis.
+Supabase PostgreSQL holds the records of truth; Neo4j holds the graph for Cypher/graph queries (Browser or driver); NetworkX is used for algorithm experimentation and batch analysis. `GET /api/health` reports both stores. Verified synthetic load: 2,000 accounts, 40,637 transfers, 6 networks / 78 members, ~8s.
 
 ---
 

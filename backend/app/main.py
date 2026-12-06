@@ -1,8 +1,10 @@
 """TRACE API (modular monolith).
 
-Storage: PostgreSQL (local, DATABASE_URL) is the record of truth for uploads
+Storage: PostgreSQL (Supabase, DATABASE_URL) is the record of truth for uploads
 and analysis results; an in-memory cache serves the current session and is
-the fallback when Postgres is unreachable. Neo4j graph load is not wired yet.
+the fallback when Postgres is unreachable. Neo4j (local Docker) mirrors the
+graph for graph queries — loaded explicitly via ./run.sh neo4j-load, not
+dual-written on every analysis yet.
 """
 from __future__ import annotations
 
@@ -16,6 +18,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from backend.app.core.database import SessionLocal, db_status, init_db
+from backend.app.core.graph_database import neo4j_status
 from backend.app.services import persistence
 from intelligence.ingestion.loader import ValidationError, normalise
 from intelligence.pipeline import run as run_pipeline
@@ -63,7 +66,8 @@ def _persist(fn, *args) -> None:
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "database": "postgresql" if db_status() else "unavailable (in-memory fallback)"}
+    return {"status": "ok", "database": "postgresql" if db_status() else "unavailable (in-memory fallback)",
+            "neo4j": "available" if neo4j_status() else "unavailable (optional graph mirror; see ./run.sh neo4j-up)"}
 
 
 class RunRequest(BaseModel):

@@ -590,10 +590,13 @@ From `docs/whattodo.md`: Local Outlier Factor alongside Isolation Forest
 (and moving anomaly models into the empty `intelligence/anomaly/` package),
 supervised **XGBoost** and **GNN** experiments (both gated on first building
 a chronological train/test split), multi-seed evaluation with confidence
-intervals, network behaviour fingerprinting/evolution snapshots, Neo4j
-graph queries, and an evidence-grounded local-LLM assistant (summarisation
-of stored evidence only — never as a source of evidence). None of these
-exist in code today; `requirements.txt` has no torch/xgboost dependencies.
+intervals, network behaviour fingerprinting/evolution snapshots, API
+graph queries served from Neo4j (the local Docker graph *load* exists —
+`./run.sh neo4j-load` — but the pipeline/API still use NetworkX/PostgreSQL;
+Cypher queries run in the Neo4j Browser/driver only), and an
+evidence-grounded local-LLM assistant (summarisation of stored evidence
+only — never as a source of evidence). None of these exist in code today;
+`requirements.txt` has no torch/xgboost dependencies.
 
 ---
 

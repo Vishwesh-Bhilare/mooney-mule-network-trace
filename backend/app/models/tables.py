@@ -3,8 +3,9 @@
 Planned tables from the backlog: accounts, transactions, account_features,
 network_alerts, investigations, evidence, audit_logs — plus datasets/analyses/
 network_members so an upload->analysis run is fully persisted and survives a
-restart. PostgreSQL is the record of truth; Neo4j (next step) will mirror the
-account/transfer graph for graph queries, NetworkX stays for batch analysis.
+restart. PostgreSQL is the record of truth; the local Neo4j mirror (explicit
+load, see services/graph_persistence.py) holds the account/transfer graph for
+graph queries, NetworkX stays for batch analysis.
 """
 from __future__ import annotations
 
