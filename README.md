@@ -1,41 +1,221 @@
-# TRACE — README
+# TRACE
 
-Financial crime network intelligence (hackathon MVP, milestone 1). Analyst-support only: scores rank accounts for review and are not findings of wrongdoing.
+**Financial Crime Network Intelligence Platform**  
+*Follow the money. Expose the network.*
 
-## Run
+TRACE detects suspicious **money-mule networks** by analysing relationships between accounts and how money moves through them — not by scoring transactions in isolation. It reconstructs transfer paths, detects unusual account behaviour and gives investigators explainable evidence.
+
+> **Analyst-support system.** Scores rank accounts and networks for review. They are not findings of wrongdoing, and TRACE never freezes accounts or declares anyone a criminal.
+
+---
+
+## Why network-level detection
+
+A single ₹50,000 transfer looks ordinary. But if the account behind it is connected to 30 others moving millions through layered chains and cycles, transaction-level monitoring misses the bigger picture. TRACE connects transactions, discovers suspicious financial networks, analyses behaviour and reconstructs the movement of money.
+
+Built for banks, NBFCs, payment providers, FinTechs and AML investigation teams.
+
+---
+
+## How it works
+
+### TAMR — Temporal Account-Mule Risk
+
+TRACE's hybrid intelligence framework fuses four signals, each normalised to 0–100:
+
+| Signal | Meaning | Where computed |
+|---|---|---|
+| **Sg** — Graph structural risk | temporal-cycle membership, betweenness, degree | `intelligence/graph/signals.py` |
+| **Sb** — Behavioural anomaly | Isolation Forest on account features | `intelligence/features/behaviour.py` |
+| **St** — Temporal pass-through | share of incoming volume re-sent within 12h (needs 3+ forwarded transfers) | `intelligence/features/behaviour.py` |
+| **Sf** — Transaction-flow risk | longest observed forwarding chain through the account | `intelligence/temporal/chains.py` |
+
+Account risk:
+
 ```
+R(i) = 0.30·Sg + 0.25·Sb + 0.25·St + 0.20·Sf
+```
+
+Network risk:
+
+```
+R(C) = 0.4·Mean + 0.4·P90 + 0.2·Coordination
+```
+
+Coordination = the share of a network's outgoing volume that stays inside the network.
+
+> TAMR is a proposed system-level framework, not a published algorithm. The weights are initial hypotheses, not validated optimal values.
+
+### Detection pipeline
+
+1. **Ingest** a transaction CSV — validate and normalise (duplicate IDs, self-transfers, bad amounts/timestamps rejected).
+2. **Build** a directed temporal account graph.
+3. **Detect chains and cycles** by time-ordered edge DP (6h window, ≥2,000 minimum transfer, amount within 0.4x–1.02x of the incoming one, depth ≤ 6).
+4. **Extract behaviour** — velocity, amount statistics, counterparties, in/out ratio, bursts, pass-through, degree.
+5. **Score structure** — Louvain communities, sampled betweenness, degree, cycle membership.
+6. **Fuse** the four signals into TAMR.
+7. **Group networks** using chain evidence only (plain adjacency merged every ring into one giant network, so it is not used).
+8. **Explain** every account: risk components with weighted contributions, plain-language factors, and evidence transaction IDs.
+
+---
+
+## Quickstart
+
+Requires **Python 3.13+** (Node 22+ only once the Next.js UI exists).
+
+```bash
+./run.sh setup     # create .venv and install backend/requirements.txt
+./run.sh data      # generate the SYNTHETIC dataset (skipped if it exists; FORCE=1 to regenerate)
+./run.sh eval      # run the four experiments -> experiments/results.json
+./run.sh api       # start the API + viewer on http://localhost:8000
+./run.sh test      # smoke test: upload -> analyse -> assert networks detected
+```
+
+Or run everything (setup + data + eval + api):
+
+```bash
+./run.sh
+```
+
+### Manual commands
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r backend/requirements.txt
-python3 -m intelligence.ingestion.generator      # writes datasets/processed/synthetic_v1 (SYNTHETIC)
-python3 -m intelligence.evaluation.run           # writes experiments/results.json
-uvicorn backend.app.main:app --reload            # http://localhost:8000 (viewer) and /docs (API)
+
+python3 -m intelligence.ingestion.generator   # SYNTHETIC data -> datasets/processed/synthetic_v1
+python3 -m intelligence.evaluation.run        # metrics -> experiments/results.json
+uvicorn backend.app.main:app --reload         # http://localhost:8000  (docs at /docs)
 ```
 
-## What exists
-CSV validation, directed account graph, Louvain / betweenness / degree, time-respecting chain and cycle detection,
-temporal pass-through features, Isolation Forest, TAMR fusion, evidence-linked network grouping, FastAPI endpoints
-(upload, run, status, networks, accounts, neighbors, paths, alerts) and a minimal Cytoscape viewer.
-Not yet: PostgreSQL / Neo4j persistence, cases and reports, evolution analysis, LLM summaries, the full Next.js UI.
+Port can be overridden with `PORT=9000 ./run.sh api`.
 
-## Results on SYNTHETIC data (2000 accounts, 57 planted mule accounts, 6 planted rings)
-Alert budget: top 3% of accounts by score (fixed in advance).
+### Demo flow
+
+1. Start the API and open http://localhost:8000
+2. Upload `datasets/processed/synthetic_v1/transactions.csv`
+3. Click **Analyse**
+4. Click a detected network and inspect its accounts, edges and evidence
+
+> Note: `datasets/` is not committed. Generate the synthetic dataset with `./run.sh data` after cloning.
+
+---
+
+## API
+
+All routes live under `/api`. Interactive docs: `/docs`. Most routes take `analysis_id` as a query parameter.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/data/upload` | Upload a transaction CSV → `dataset_id` + validation report |
+| POST | `/api/analysis/run` | Run the intelligence pipeline on a dataset |
+| GET | `/api/analysis/status/{id}` | Check analysis status |
+| GET | `/api/networks` | Detected networks (summary) |
+| GET | `/api/networks/{id}` | Network detail: accounts, edges, transaction IDs |
+| GET | `/api/accounts/{id}` | Account intelligence: risk, components, factors, evidence |
+| GET | `/api/accounts/{id}/neighbors` | Connected accounts |
+| GET | `/api/paths` | Bounded time-ordered transfer paths (≤6 hops) |
+| GET | `/api/alerts` | Ranked alerts |
+| POST | `/api/cases` | Create an investigation case — *not built yet* |
+| GET | `/api/cases/{id}/report` | Investigation report — *not built yet* |
+
+### Canonical transaction schema
+
+| Column | Required | Notes |
+|---|---|---|
+| `transaction_id` | yes | unique; duplicates rejected |
+| `source_account` | yes | |
+| `destination_account` | yes | self-transfers rejected |
+| `amount` | yes | must be > 0 |
+| `timestamp` | yes | parseable datetime |
+| `transaction_type` | no | defaults to `TRANSFER` |
+| `channel` | no | defaults to `UNKNOWN` |
+| `label` | no | optional; the pipeline never reads it |
+
+---
+
+## Results
+
+Evaluated on **SYNTHETIC** data (2,000 accounts, ~40,600 transactions, 57 planted mule accounts in 6 rings, plus marketplace hubs and payroll bursts as legitimate hard negatives). Alert budget: top 3% of accounts by score, fixed in advance.
 
 | Method | PR-AUC | Precision | Recall | F1 | FPR |
 |---|---|---|---|---|---|
 | E1 rule-based baseline | 0.085 | 0.233 | 0.246 | 0.239 | 0.0237 |
 | E2 behavioural ML (Isolation Forest, Sb) | 0.169 | 0.000 | 0.000 | 0.000 | 0.0309 |
 | E3 graph intelligence (Sg) | 0.859 | 0.800 | 0.842 | 0.821 | 0.0062 |
-| E4 TRACE hybrid (TAMR) | 0.972 | 0.933 | 0.982 | 0.957 | 0.0021 |
+| **E4 TRACE hybrid (TAMR)** | **0.972** | **0.933** | **0.982** | **0.957** | 0.0021 |
 | ablation: temporal pass-through only (St) | 0.830 | 0.767 | 0.807 | 0.786 | 0.0072 |
 | ablation: chain only (Sf) | 0.731 | 0.733 | 0.772 | 0.752 | 0.0082 |
 
-Network level: ring recall (>=50% of a ring inside one detected network) = 1.00,
-mean best Jaccard = 0.75, networks detected = 6, mean purity = 0.75.
+Network level: ring recall (≥50% of a ring inside one detected network) = **1.00**, mean best Jaccard = **0.75**, networks detected = **6**, mean purity = **0.75**.
 
-## Limitations (read before quoting any number)
-- Data is generated by `intelligence/ingestion/generator.py`, not IBM AMLSim (not reachable from the build environment) and not real bank data.
-- The detectors and the generator share assumptions (forwarding within hours, split amounts, cycles). Chain parameters
-  (6h window, 2,000 minimum transfer value, 3+ hop evidence) were adjusted after inspecting results on this same dataset,
-  so the numbers are optimistic. TAMR weights are the original hypotheses and were not tuned.
+Full numbers are in `experiments/results.json` (AMLSim run: `experiments/results_amlsim.json`).
+
+### Read before quoting any number
+
+- The data is generated by `intelligence/ingestion/generator.py` — **synthetic**, not real bank data, and not IBM AMLSim (AMLSim was not reachable from the build environment; an adapter exists in `intelligence/ingestion/amlsim_adapter.py`).
+- The detectors and the generator share assumptions (fast forwarding, split amounts, cycles). Chain parameters (6h window, ≥2,000 minimum value, 3+ hop evidence) were adjusted after inspecting results on this same dataset, so the figures are **optimistic**. TAMR weights were not tuned.
 - Isolation Forest alone ranks hubs and payroll accounts as most unusual, hence 0 precision at the alert budget.
-- Single synthetic seed, no confidence intervals, no chronological train/test split (pipeline is unsupervised; labels are used only for evaluation).
-- Observed transfer paths are not attribution of specific funds.
+- Single synthetic seed, no confidence intervals, no chronological train/test split (the pipeline is unsupervised; labels are used only for evaluation).
+- Observed transfer paths are **not** attribution of specific funds. Money is fungible.
+- Graph patterns (hubs, cycles) are not proof of crime. Marketplaces and payroll look similar.
+
+---
+
+## Repository layout
+
+```
+.
+├── backend/                 FastAPI app + requirements
+│   └── app/main.py
+├── intelligence/            all detection logic (importable package)
+│   ├── ingestion/           loader.py, generator.py, amlsim_adapter.py
+│   ├── graph/               signals.py
+│   ├── temporal/            chains.py, paths.py
+│   ├── features/            behaviour.py
+│   ├── anomaly/             (placeholder)
+│   ├── risk/                tamr.py
+│   ├── evaluation/          run.py, diagnose_amlsim.py
+│   └── pipeline.py          end-to-end orchestration
+├── frontend/viewer.html     minimal Cytoscape viewer
+├── datasets/                NOT committed (see .gitignore)
+├── experiments/             results.json, results_amlsim.json
+├── docs/                    architecture, context, workdone, whattodo, run.sh
+├── run.sh                   all | setup | data | eval | api | test
+└── README.md
+```
+
+---
+
+## Documentation
+
+| Doc | Contents |
+|---|---|
+| [`docs/architecture.md`](docs/architecture.md) | System design, data model, pipeline, API, decisions |
+| [`docs/context.md`](docs/context.md) | Team handoff: product direction, rules, decisions log |
+| [`docs/workdone.md`](docs/workdone.md) | Completed milestones |
+| [`docs/whattodo.md`](docs/whattodo.md) | Prioritised backlog |
+
+---
+
+## Status & roadmap
+
+Milestone 1 is complete end to end: upload → validate → graph → chains/cycles → signals → TAMR → network grouping → API → viewer.
+
+Next up (see [`docs/whattodo.md`](docs/whattodo.md)):
+
+- PostgreSQL + Neo4j persistence, cases and report endpoints
+- Full Next.js investigation UI (overview, network explorer, account intelligence, workspace, model evaluation)
+- Network behaviour fingerprinting and network evolution detection
+- Evidence-first AI investigation assistant (local LLM summarising stored evidence only)
+- Multi-seed evaluation with confidence intervals and a chronological train/test split
+- XGBoost / GNN experiments, automated tests and CI
+
+---
+
+## Limits of the MVP
+
+- Storage is in-memory: analyses do not survive a restart.
+- The viewer needs internet for the Cytoscape CDN and has not been visually tested.
+- Runtime is ~3–5 s for 40k transactions; scaling to PaySim-sized data (millions of rows) is untested.
+- Not yet tested on a held-out generator seed, on AMLSim as the primary benchmark, or on real data.
