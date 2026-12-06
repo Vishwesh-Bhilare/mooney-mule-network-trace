@@ -21,6 +21,7 @@ from backend.app.core.database import SessionLocal, db_status, init_db
 from backend.app.core.graph_database import get_driver, neo4j_status
 from backend.app.services.graph_persistence import load_graph
 from backend.app.api.graph import router as graph_router
+from backend.app.api.cases import router as cases_router
 from backend.app.services import persistence
 from intelligence.ingestion.loader import ValidationError, normalise
 from intelligence.pipeline import run as run_pipeline
@@ -33,6 +34,7 @@ app = FastAPI(title="TRACE API", version="0.1.0",
 DATASETS: dict[str, dict] = {}   # in-memory cache / fallback (PostgreSQL persists the same data)
 ANALYSES: dict[str, dict] = {}
 app.include_router(graph_router)
+app.include_router(cases_router)
 
 
 _TABLES_ENSURED = False

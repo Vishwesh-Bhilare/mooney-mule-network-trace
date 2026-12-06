@@ -209,7 +209,7 @@ class Evidence(Base):
 
 
 class Investigation(Base):
-    """Investigation case (POST /api/cases — endpoint not built yet; table ready)."""
+    """Investigation case (served by /api/cases)."""
 
     __tablename__ = "investigations"
 

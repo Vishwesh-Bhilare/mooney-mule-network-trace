@@ -138,6 +138,16 @@ Known limits: Neo4j keeps only the latest analysis per dataset; each upload crea
 
 ---
 
+## 9. Investigation cases + reports (implemented 2026-12-06)
+
+- [x] **Cases API** — `backend/app/api/cases.py`, `services/cases.py`, `schemas/cases.py`: `POST /api/cases` (analysis_id + network_id), `GET /api/cases`, `GET/PATCH /api/cases/{id}` (status open/in_review/escalated/closed, notes, title). Uses the existing `investigations` table; create/update/report are written to `audit_logs`.
+- [x] **Report** — `GET /api/cases/{id}/report[?format=md]`: built only from stored PostgreSQL evidence (network metrics, member accounts with Sg/Sb/St/Sf and factors, internal transfers, chain/cycle transaction ids, evidence timeline, analyst notes, caveats). Restart-safe; no LLM.
+- [x] **Viewer** — network details have *Open case + report*.
+
+Known limits: cases link to a network only (no account-level cases); no auth/actor identity beyond `created_by`; report timeline capped at 500 transfers.
+
+---
+
 ## What is explicitly NOT done yet
 
-See `whattodo.md`. Highlights: cases/report endpoints, finishing the `main.py` split (api/schemas), Alembic migrations, Next.js UI, network evolution, behaviour fingerprinting, LLM investigation assistant, automated test suite/CI, multi-seed evaluation, XGBoost/GNN experiments.
+See `whattodo.md`. Highlights: finishing the `main.py` split (api/schemas), Alembic migrations, Next.js UI, network evolution, behaviour fingerprinting, LLM investigation assistant, automated test suite/CI, multi-seed evaluation, XGBoost/GNN experiments.

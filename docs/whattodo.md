@@ -12,8 +12,8 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 - [x] **PostgreSQL** persistence done (Supabase hosted Postgres via Session-pooler `DATABASE_URL` in local `.env` — the only database, no local Postgres; SQLAlchemy schema for `accounts`, `transactions`, `account_features`, `network_alerts`, `investigations`, `evidence`, `audit_logs` + `datasets`/`analyses`/`network_members`; uploads/analyses written via `DATABASE_URL`, API cache-miss reads rebuilt from PostgreSQL so ids survive restarts; in-memory fallback retained when the DB is down).
 - [x] **Neo4j graph load done** (deployment decided: **local Docker service for Neo4j only** — `docker-compose.yml`, `./run.sh neo4j-up|neo4j-load|neo4j-down`; Supabase stays the record of truth). Dataset-scoped schema `(:Account)-[:TRANSFER{transaction_id, amount, timestamp, t, channel}]->(:Account)` + `(:Account)-[:IN_NETWORK]->(:Network)` with TAMR risk props; explicit replace-per-dataset load from CSV or Supabase (`backend/app/core/load_neo4j.py`, `services/graph_persistence.py`); verified synthetic load 2,000 accounts / 40,637 transfers / 6 networks. NetworkX kept for batch/algorithm work. **API graph queries + analysis dual-write done** (`/api/graph/*`, background mirror after `/api/analysis/run`, viewer expand/trace). **Next:** dedupe cycle rounds in `/api/graph/cycles`, keep per-analysis history in Neo4j (loader replaces per dataset), prune stale datasets.
 - [ ] Replace `create_all` schema creation with **Alembic migrations** before the schema changes further (initial migration = current 10-table schema in `backend/app/models/tables.py`).
-- [ ] `POST /api/cases` — create an investigation case from a network/alert.
-- [ ] `GET /api/cases/{id}/report` — generate an investigation report from stored evidence (accounts, paths, patterns, anomaly factors, risk components).
+- [x] `POST /api/cases` — create an investigation case from a network (+ list/get/PATCH status & notes). Account-level cases still open.
+- [x] `GET /api/cases/{id}/report` (JSON or `?format=md`) — generated an investigation report from stored evidence (accounts, paths, patterns, anomaly factors, risk components).
 - [~] Split `backend/app/main.py`: partially done — `core/database.py`, `models/tables.py` and `services/persistence.py` extracted. Remaining: move routes into `api/` and add pydantic request/response models in `schemas/` for every route.
 - [ ] Background jobs for long analyses (Celery + Redis): pipeline compute is ~3 s at 40k transactions, but end-to-end `./run.sh test` against Supabase took ~2m46s (cloud bulk inserts via the pooler), so persistence — not compute — is the current bottleneck to async-ify/batch.
 
@@ -87,7 +87,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 |---|---|---|
 | Dev 1 | Graph algorithms | Snapshot comparison, temporal motifs, reduce false chains, AMLSim testing |
 | Dev 2 | ML & risk fusion | Multi-seed eval + CIs, LOF, chronological split, coefficient calibration, fingerprints |
-| Dev 3 | Backend & data | PostgreSQL ✅ done; Neo4j load ✅ done; next: cases/reports, Alembic, finish split of `main.py`, background jobs |
+| Dev 3 | Backend & data | PostgreSQL ✅ done; Neo4j load ✅ done; Cases/reports ✅ done; next: Alembic, finish split of `main.py`, background jobs |
 | Dev 4 | Frontend | Next.js app, five screens, Cytoscape explorer, Recharts |
 
 ---

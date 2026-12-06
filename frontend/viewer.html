@@ -56,6 +56,10 @@ async function trace(s,t){const d=$('#detail');
  relayout();
  p.transfers.forEach(x=>cy.getElementById(x.source+'>'+x.target).style({'line-color':'#ef4444','target-arrow-color':'#ef4444'}));
  d.innerHTML=`<b>${s} → ${t}</b><div class="mute">${j.paths.length} path(s) · shortest ${p.hops} hops, ${p.total_hours.toFixed(1)}h</div><ul>${p.transfers.map(x=>`<li>${x.source} → ${x.target} · ₹${Math.round(x.amount).toLocaleString()} · <code>${x.transaction_id}</code></li>`).join('')}</ul><p class="mute">${j.note}</p>`}
+async function openCase(nid){const m=$('#cmsg');m.textContent='Creating case…';
+ const r=await fetch('/api/cases',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({analysis_id:AID,network_id:nid})});
+ const j=await r.json();if(!r.ok){m.textContent=j.detail||'failed';return}
+ m.innerHTML=`Case <code>${j.id.slice(0,8)}</code> opened · <a href="/api/cases/${j.id}/report?format=md" target="_blank" style="color:var(--cyan)">report</a>`}
 async function show(id){const n=await (await fetch(`/api/networks/${id}?analysis_id=${AID}`)).json();
  const els=[...n.accounts.map(a=>({data:{id:a.account_id,risk:a.risk,label:a.account_id.slice(-5)}})),...n.edges.map(e=>({data:{id:e.source+'>'+e.target,source:e.source,target:e.target,count:e.count,amount:e.amount,tx:e.transaction_ids}}))];
  cy=cytoscape({container:$('#cy'),elements:els,layout:{name:'cose',animate:false,nodeRepulsion:9000},style:[
@@ -67,5 +71,5 @@ async function show(id){const n=await (await fetch(`/api/networks/${id}?analysis
   <h2>Score components</h2>${Object.entries(a.components).map(([k,v])=>`<div>${k}: ${v.score} <span class="mute">(contributes ${v.weighted})</span></div>`).join('')}
   <h2>Chain evidence (tx ids)</h2><code>${a.chain_evidence_tx_ids.join(', ')||'—'}</code>`});
  cy.on('tap','edge',ev=>{const d=ev.target.data();$('#detail').innerHTML=`<b>${d.source} → ${d.target}</b><div class="mute">${d.count} transfers · ₹${d.amount.toLocaleString()}</div><h2>Supporting transaction ids</h2><code>${d.tx.join(', ')}</code>`});
- bindGraph();$('#detail').innerHTML=`<b>${n.network_id}</b><div class="mute">${n.size} accounts · internal volume ₹${Math.round(n.internal_volume).toLocaleString()}</div><p>${n.caveat}</p>`}
+ bindGraph();$('#detail').innerHTML=`<b>${n.network_id}</b><div class="mute">${n.size} accounts · internal volume ₹${Math.round(n.internal_volume).toLocaleString()}</div><p>${n.caveat}</p><button id='bc'>Open case + report</button><div id='cmsg' class='mute' style='margin-top:6px'></div>`;$('#bc').onclick=()=>openCase(n.network_id)}
 </script></body></html>
