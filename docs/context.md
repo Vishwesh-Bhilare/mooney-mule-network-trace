@@ -66,8 +66,9 @@ Implemented:
 - Neo4j graph mirror (local Docker): dataset-scoped load, background dual-write after every analysis, Cypher-backed `/api/graph/*` endpoints (`backend/app/api/graph.py`)
 - Investigation cases and evidence reports (`backend/app/api/cases.py`, `services/cases.py`), built only from stored PostgreSQL evidence
 - Minimal viewer (`frontend/viewer.html`): network view, expand neighbours and trace path (Neo4j), open case + report
+- Next.js app (`frontend/`, `npm run dev` on :3000): Overview and Network Explorer screens
 
-**Not built yet:** Alembic migrations, network evolution / graph snapshot comparison, account behavioural fingerprinting over time, model benchmarking dashboard, local LLM investigation assistant, the full Next.js UI (overview, account intelligence, investigation workspace, model evaluation screens), XGBoost and graph neural network experiments, tests and CI.
+**Not built yet:** Alembic migrations, network evolution / graph snapshot comparison, account behavioural fingerprinting over time, model benchmarking dashboard, local LLM investigation assistant, the remaining Next.js screens (account intelligence, investigation workspace, model evaluation), XGBoost and graph neural network experiments, tests and CI.
 
 ## 5. Repository map
 
@@ -263,3 +264,4 @@ Seven slides: (1) TRACE, (2) Problem, (3) Solution: hybrid temporal graph intell
 | 2026-12-06 | Investigation cases are network-level, stored in `investigations` (open / in_review / escalated / closed); create, update and report are written to `audit_logs`; reports use only stored PostgreSQL evidence | Traceable, restart-safe reports; no LLM and no inference beyond persisted evidence |
 | 2026-12-06 | Persistence-speed work (bulk-load/batching for Supabase inserts) deferred | User decision: not a priority now. Known cost: ~2m46s per 40k-transaction upload + analysis, compute is ~3s |
 | 2026-12-06 | CORS enabled for the Next.js dev origin (`CORS_ORIGINS`, default localhost:3000); `/api/overview` computed in SQL instead of restoring the analysis | Unblocks the frontend and avoids rebuilding the graph just to render the Overview screen |
+| 2026-12-06 | Frontend: Next.js App Router + TypeScript, plain CSS variables (no Tailwind), Cytoscape.js + Recharts; `viewer.html` kept as a fallback | Matches the planned stack with the fewest moving parts; the viewer keeps working while screens are ported |

@@ -57,7 +57,7 @@ This document describes the system **as built today** (milestone 1) and the targ
 
 - **Backend:** Python + FastAPI app (`backend/app/main.py`) with routers in `backend/app/api/` (graph, cases); Supabase PostgreSQL is the record of truth with an in-memory cache fallback; Neo4j is a graph mirror.
 - **Intelligence layer:** importable Python package (`intelligence/`) that does all detection; the backend only orchestrates.
-- **Frontend:** minimal single-file Cytoscape viewer (`frontend/viewer.html`); needs internet for the Cytoscape CDN.
+- **Frontend:** Next.js app in `frontend/` (Overview, Network Explorer; dev server :3000, API allows it via CORS) plus the single-file viewer (`frontend/viewer.html`, served at `/` by the API; needs internet for the Cytoscape CDN).
 - **Runtime:** `run.sh` (setup / data / eval / api / test) or the three commands in the README.
 
 ---
@@ -90,7 +90,7 @@ mooney-mule-network-trace/            (repo root == TRACE/)
 │   ├── anomaly/                      (empty placeholder)
 │   ├── risk/tamr.py                  fusion, grouping, network risk, explanations
 │   └── evaluation/                   run.py (experiments), diagnose_amlsim.py
-├── frontend/viewer.html              minimal Cytoscape viewer
+├── frontend/                         Next.js app (app/, components/, lib/) + viewer.html (minimal Cytoscape viewer)
 ├── datasets/
 │   ├── raw/                          transactions.csv, accounts.csv, alerts.csv
 │   └── processed/

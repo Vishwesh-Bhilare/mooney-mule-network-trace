@@ -146,6 +146,16 @@ not dual-write on analysis yet (load is an explicit step).
 
 Every `POST /api/analysis/run` also mirrors the graph to Neo4j in the background (best-effort; Supabase stays the record of truth), so viewer uploads are queryable under `/api/graph/*` with the returned `dataset_id`.
 
+### Frontend (Next.js)
+
+```bash
+cd frontend
+npm install
+npm run dev            # http://localhost:3000 (API on :8000; set NEXT_PUBLIC_API_URL in frontend/.env.local to change)
+```
+
+Screens: Overview (`/`) and Network Explorer (`/explorer`). The original single-file viewer is still served by the API at `/`.
+
 ### Demo flow
 
 1. Start the API and open http://localhost:8000

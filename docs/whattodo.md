@@ -19,9 +19,9 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 - [ ] Background jobs for long analyses (Celery + Redis): pipeline compute is ~3 s at 40k transactions, but end-to-end `./run.sh test` against Supabase took ~2m46s (cloud bulk inserts via the pooler), so persistence — not compute — is the current bottleneck to async-ify/batch. **Deferred by decision (2026-12-06):** not being worked on for now; first step when revisited is bulk-loading (COPY) instead of batched INSERTs.
 
 ### Frontend (Next.js + TypeScript)
-- [ ] Scaffold the Next.js app (`frontend/`) with the design direction: deep navy/black, clean typography, subtle borders, cyan = normal, amber = suspicious, red = high-priority, minimal animation, no generic AI gradients.
-- [ ] **Intelligence Overview** screen: transactions analysed, networks detected, high-priority alerts, accounts requiring investigation, network activity charts.
-- [ ] **Network Explorer**: Cytoscape.js graph, community highlighting, risk indicators, transaction edges, time filters, account expansion.
+- [x] Scaffold the Next.js app (`frontend/`) with the design direction: deep navy/black, clean typography, subtle borders, cyan = normal, amber = suspicious, red = high-priority, minimal animation, no generic AI gradients.
+- [x] **Intelligence Overview** screen: transactions analysed, networks detected, high-priority alerts, accounts requiring investigation, network activity charts.
+- [~] **Network Explorer**: done: Cytoscape graph, risk colours, transfer edges, account expansion (Neo4j), open case. Remaining: community highlighting, time filters, path tracing.
 - [ ] **Account Intelligence**: transaction history, incoming/outgoing volume, behavioural analysis, connected accounts, risk breakdown.
 - [ ] **Investigation Workspace**: transaction paths, evidence timeline, analyst notes, case status, report generation.
 - [ ] **Model Evaluation**: precision, recall, PR-AUC, network recall, algorithm comparison (all values from computed results only).
@@ -95,7 +95,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 
 ## Demo-critical order (recommended)
 
-1. Frontend scaffold + Overview + Network Explorer against the real API (graph and cases endpoints are ready; see P0 above).
+1. Finish the Network Explorer (community highlighting, time filters, path tracing); scaffold, Overview and the Explorer basics are in.
 2. Investigation Workspace (cases, paths, evidence timeline, notes) + Model Evaluation screens.
 3. Multi-seed evaluation with CIs (protects every number on the slides).
 4. One differentiator demonstrably working end-to-end (evolution or fingerprinting).

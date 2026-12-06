@@ -158,6 +158,17 @@ Known limits: cases link to a network only (no account-level cases); no auth/act
 
 ---
 
+## 11. Next.js frontend scaffold (2026-12-06)
+
+- [x] `frontend/` is now a Next.js app (App Router, TypeScript, plain CSS variables in the navy / cyan / amber / red palette, Cytoscape.js, Recharts). `frontend/viewer.html` is kept and still served by the API at `/`.
+- [x] **Intelligence Overview** (`/`): transactions, accounts, networks, high-priority (R>=70) and review (R>=50) counts, total volume, risk histogram, transactions per day, top networks and top accounts, all from `GET /api/overview`.
+- [x] **Network Explorer** (`/explorer`): network list, Cytoscape graph with risk colours and transfer edges, account details (factors, components, chain evidence), *Expand neighbours* via `/api/graph/accounts/{id}/neighbors` (dashed nodes are outside the network), *Open case + report*.
+- [x] Analysis picker in the header (from `GET /api/analyses`, remembered in localStorage). Dev server on :3000 (`cd frontend && npm install && npm run dev`); API base URL via `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`).
+
+Not built yet in the Explorer: community highlighting, time filters, path tracing (still in `viewer.html`). Not built yet at all: Account Intelligence, Investigation Workspace, Model Evaluation screens.
+
+---
+
 ## What is explicitly NOT done yet
 
 See `whattodo.md`. Highlights: finishing the `main.py` split (api/schemas), Alembic migrations, Next.js UI, network evolution, behaviour fingerprinting, LLM investigation assistant, automated test suite/CI, multi-seed evaluation, XGBoost/GNN experiments.
