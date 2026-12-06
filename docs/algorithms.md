@@ -462,6 +462,16 @@ Returns *observed* time-ordered sequences with transaction IDs — explicitly
 labelled "not fund attribution". This is a query tool; it does not feed
 any risk score.
 
+**Cypher counterparts (Neo4j mirror, `backend/app/api/graph.py`).**
+`GET /api/graph/paths` finds the same kind of sequence with a bounded
+variable-length pattern `(s)-[:TRANSFER*1..k]->(t)` (k ≤ 5), keeping only paths
+whose hops are time-ordered (each `t` ≥ the previous one and within
+`max_gap_h`, default 24h) and that repeat no account; results are ordered by
+(hops, total hours). `GET /api/graph/cycles` does the same for cycles (3–6
+hops) among accounts flagged `in_temporal_cycle`, and returns one entry per
+round of a cycle (not yet deduplicated). Both are dataset-scoped, run with
+query timeouts, and are investigation aids that feed no score.
+
 ---
 
 ## 13. Rule-based baseline (evaluation comparator only)
@@ -590,10 +600,9 @@ From `docs/whattodo.md`: Local Outlier Factor alongside Isolation Forest
 (and moving anomaly models into the empty `intelligence/anomaly/` package),
 supervised **XGBoost** and **GNN** experiments (both gated on first building
 a chronological train/test split), multi-seed evaluation with confidence
-intervals, network behaviour fingerprinting/evolution snapshots, API
-graph queries served from Neo4j (the local Docker graph *load* exists —
-`./run.sh neo4j-load` — but the pipeline/API still use NetworkX/PostgreSQL;
-Cypher queries run in the Neo4j Browser/driver only), and an
+intervals, network behaviour fingerprinting/evolution snapshots, graph algorithms running inside Neo4j (the mirror, Cypher API and
+dual-write exist, but detection and scoring still run in NetworkX/pandas and
+Neo4j only serves neighbour, path and cycle queries), and an
 evidence-grounded local-LLM assistant (summarisation of stored evidence
 only — never as a source of evidence). None of these exist in code today;
 `requirements.txt` has no torch/xgboost dependencies.

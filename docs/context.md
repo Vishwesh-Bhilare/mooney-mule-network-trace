@@ -62,10 +62,12 @@ Implemented:
 - Behavioural features, pass-through features, Isolation Forest (`intelligence/features/behaviour.py`)
 - TAMR fusion, evidence-linked network grouping, explanations (`intelligence/risk/tamr.py`)
 - Orchestration (`intelligence/pipeline.py`) and evaluation (`intelligence/evaluation/run.py`)
-- FastAPI app with in-memory storage (`backend/app/main.py`)
-- Minimal viewer (`frontend/viewer.html`)
+- FastAPI app (`backend/app/main.py`) with Supabase PostgreSQL persistence (record of truth) and an in-memory cache fallback
+- Neo4j graph mirror (local Docker): dataset-scoped load, background dual-write after every analysis, Cypher-backed `/api/graph/*` endpoints (`backend/app/api/graph.py`)
+- Investigation cases and evidence reports (`backend/app/api/cases.py`, `services/cases.py`), built only from stored PostgreSQL evidence
+- Minimal viewer (`frontend/viewer.html`): network view, expand neighbours and trace path (Neo4j), open case + report
 
-**Not built yet:** cases and report generation (`POST /api/cases`, `GET /api/cases/{id}/report`), API graph queries served from Neo4j (local graph load is done — `./run.sh neo4j-up|neo4j-load`; Supabase PostgreSQL is the record of truth), automatic dual-write of analyses to Neo4j, network evolution / graph snapshot comparison, account behavioural fingerprinting over time, model benchmarking dashboard, local LLM investigation assistant, the full Next.js UI (overview, account intelligence, investigation workspace, model evaluation screens), XGBoost and graph neural network experiments, tests and CI.
+**Not built yet:** Alembic migrations, network evolution / graph snapshot comparison, account behavioural fingerprinting over time, model benchmarking dashboard, local LLM investigation assistant, the full Next.js UI (overview, account intelligence, investigation workspace, model evaluation screens), XGBoost and graph neural network experiments, tests and CI.
 
 ## 5. Repository map
 
@@ -73,8 +75,14 @@ Implemented:
 TRACE/
 ├── context.md                  this file
 ├── README.md                   run instructions, results table, limitations
+├── docker-compose.yml          local Neo4j (run.sh neo4j-up / neo4j-load / neo4j-down)
 ├── backend/
-│   ├── app/main.py             FastAPI app (all routes now; split into api/ services/ schemas/ as it grows)
+│   ├── app/main.py             FastAPI app (upload, analysis, networks, accounts, paths, alerts, health, graph-mirror task)
+│   ├── app/api/                graph.py (Cypher routes), cases.py
+│   ├── app/core/               database.py, graph_database.py, init_db.py, load_neo4j.py
+│   ├── app/models/tables.py    SQLAlchemy schema (10 tables)
+│   ├── app/schemas/            pydantic models (cases so far)
+│   ├── app/services/           persistence.py, graph_persistence.py, cases.py
 │   └── requirements.txt
 ├── frontend/viewer.html        minimal Cytoscape viewer (placeholder for the Next.js app)
 ├── intelligence/               all detection logic, importable as a package
@@ -99,9 +107,12 @@ pip install -r backend/requirements.txt
 python3 -m intelligence.ingestion.generator     # SYNTHETIC data -> datasets/processed/synthetic_v1
 python3 -m intelligence.evaluation.run          # metrics -> experiments/results.json
 uvicorn backend.app.main:app --reload           # viewer at /, API docs at /docs
+./run.sh db-init                                # create Supabase tables (needs DATABASE_URL in .env)
+./run.sh neo4j-up                               # local Neo4j (needs NEO4J_PASSWORD in .env)
+./run.sh neo4j-load                             # mirror a dataset into Neo4j (API analyses are mirrored automatically)
 ```
 
-Then open the viewer, upload `datasets/processed/synthetic_v1/transactions.csv`, click Analyse, click a network.
+Then open the viewer, upload `datasets/processed/synthetic_v1/transactions.csv`, click Analyse, click a network. Click an account to expand its neighbours or trace a path; **Open case + report** creates an investigation case.
 
 ## 7. Data
 
@@ -127,7 +138,7 @@ Datasets:
 
 - Directed temporal graph `G(t) = (V, E(t), X(t))`. V = accounts, E = transfers `(u, v, amount, timestamp, channel)`.
 - Pipeline graph: `networkx.DiGraph` aggregated per account pair (summed amount, count, first and last time). Raw transactions stay in the DataFrame (to move to PostgreSQL).
-- Neo4j schema (implemented, local Docker mirror; Supabase stays record of truth): `(:Account {dataset_id, account_id, account_type, created_at, risk, sg/sb/st/sf, community, ev_depth, in_temporal_cycle})-[:TRANSFER {dataset_id, transaction_id, amount, timestamp, t, transaction_type, channel}]->(:Account)`, plus `(:Account)-[:IN_NETWORK {risk}]->(:Network {...})`. Loaded explicitly via `./run.sh neo4j-load` (CSV or Supabase ids), replace-per-dataset.
+- Neo4j schema (implemented, local Docker mirror; Supabase stays record of truth): `(:Account {dataset_id, account_id, account_type, created_at, risk, sg/sb/st/sf, community, ev_depth, in_temporal_cycle})-[:TRANSFER {dataset_id, transaction_id, amount, timestamp, t, transaction_type, channel}]->(:Account)`, plus `(:Account)-[:IN_NETWORK {risk}]->(:Network {...})`. Loaded explicitly via `./run.sh neo4j-load` (CSV or Supabase ids), replace-per-dataset, and mirrored automatically after every `POST /api/analysis/run` by a background task (best-effort; the latest analysis per dataset wins).
 - Planned analysis windows: 1h, 24h, 7d, 30d (not yet implemented as snapshots).
 
 ## 9. How detection works
@@ -140,7 +151,7 @@ Datasets:
 
 **Isolation Forest** uses log-scaled velocity, amount, counterparty, ratio, burst and degree features. Account age is deliberately excluded.
 
-## 10. API (all under `/api`, in-memory storage)
+## 10. API (all under `/api`; PostgreSQL record of truth + in-memory cache)
 
 | Endpoint | Status |
 |---|---|
@@ -151,9 +162,13 @@ Datasets:
 | GET `/accounts/{id}`, `/accounts/{id}/neighbors` | done |
 | GET `/paths` | done (observed time-ordered transfer sequences) |
 | GET `/alerts` | done |
-| POST `/cases`, GET `/cases/{id}/report` | **not built** |
+| POST/GET `/cases`, GET/PATCH `/cases/{id}` | done (cases on the `investigations` table; audited) |
+| GET `/cases/{id}/report` | done (`?format=md` for markdown; built only from stored PostgreSQL evidence) |
+| GET `/graph/datasets`, `/graph/alerts`, `/graph/networks[/{id}]` | done (Neo4j; take `dataset_id`) |
+| GET `/graph/accounts/{id}/neighbors`, `/graph/accounts/{id}/expand` | done (Neo4j) |
+| GET `/graph/paths`, `/graph/cycles` | done (Neo4j; time-ordered and gap-bounded; timeouts return 504) |
 
-Most routes take `analysis_id` as a query parameter. Each account card returns risk, the four components with weighted contributions, plain-language factors, and chain and cycle evidence transaction IDs. Keep request and response schemas consistent as you add routes; move them into `backend/app/schemas/`.
+Most routes take `analysis_id` as a query parameter; the `/graph/*` routes take `dataset_id`. Each account card returns risk, the four components with weighted contributions, plain-language factors, and chain and cycle evidence transaction IDs. Keep request and response schemas consistent as you add routes; move them into `backend/app/schemas/`.
 
 ## 11. Evaluation and current results
 
@@ -194,7 +209,7 @@ Network level: 6 networks found, one per planted ring, mean Jaccard 0.75, mean p
 |---|---|---|
 | Dev 1 | Graph algorithms | Snapshot comparison for network evolution (1h/24h/7d/30d windows); temporal motifs; reduce false chains; test on AMLSim |
 | Dev 2 | ML and risk fusion | Multi-seed evaluation with confidence intervals; add LOF; chronological split; calibrate network coefficients on held-out scenarios; behavioural fingerprints over time |
-| Dev 3 | Backend and data | PostgreSQL tables (accounts, transactions, account_features, network_alerts, investigations, evidence, audit_logs) ✅; Neo4j graph load ✅ (local Docker); next: cases and report endpoints, API Cypher queries, split `main.py` into api/services/schemas; background jobs if needed |
+| Dev 3 | Backend and data | PostgreSQL tables (accounts, transactions, account_features, network_alerts, investigations, evidence, audit_logs) ✅; Neo4j graph load ✅ (local Docker); Cypher API + dual-write ✅; cases + reports ✅; next: Alembic migrations, finish the `main.py` split (remaining routes into api/, schemas for every route), batch/async persistence (deferred) |
 | Dev 4 | Frontend | Next.js + TypeScript app using real API responses only; the five screens below; Cytoscape.js network explorer; Recharts |
 
 Frontend screens: Intelligence Overview, Network Explorer, Account Intelligence, Investigation Workspace, Model Evaluation (metrics must come from computed results).
@@ -241,3 +256,8 @@ Seven slides: (1) TRACE, (2) Problem, (3) Solution: hybrid temporal graph intell
 | 2026-12-06 | API cache-miss reads rebuilt from PostgreSQL (`load_dataset`/`load_analysis`) | `dataset_id`/`analysis_id` keep working after an API restart (verified by clearing caches in-process); in-memory remains fallback only |
 | 2026-12-06 | Switch hosted DB to **Supabase** (Session pooler `DATABASE_URL`); API keys only in git-ignored local `.env`, never in code/Git | Shared/hosted Postgres for the team and demos; engine uses the Postgres wire protocol (pooler needs `prepare_threshold=None` for psycopg3), not the Supabase REST/API keys. Data is not auto-migrated from any prior DB — populate via upload/`./run.sh test`. Verified 2026-12-06: real `DATABASE_URL` in local `.env` only, `./run.sh db-init` created the 10 tables in Supabase and `./run.sh test` persisted 40,637 transactions / 2,000 accounts+features / 6 networks / 102 evidence rows directly to Supabase |
 | 2026-12-06 | **Remove the on-machine database completely** — no database service or fallback config in `.env`/code/`run.sh`/docs; Supabase is the only database | User decision: records go directly to Supabase, nothing on-machine to run or keep in sync |
+| 2026-12-06 | **Neo4j as a local Docker service only** (`neo4j:5`, `docker-compose.yml`, run.sh neo4j-up / neo4j-load / neo4j-down); Supabase stays the record of truth | Graph queries without a second cloud dependency; Neo4j is a rebuildable mirror and NetworkX stays for batch analysis |
+| 2026-12-06 | Neo4j loads are dataset-scoped and replace-per-dataset; analyses are mirrored by a FastAPI background task after `POST /api/analysis/run` (best-effort, failures logged) | UI uploads become queryable under `/api/graph/*` without a manual load, and a Neo4j outage never breaks upload or analysis. Trade-off: only the latest analysis per dataset is kept |
+| 2026-12-06 | Graph API answers from Cypher with query timeouts (504); paths and cycles are time-ordered and gap-bounded | Stops hub-heavy queries from hanging; same "observed sequences, not fund attribution" caveat as `/api/paths` |
+| 2026-12-06 | Investigation cases are network-level, stored in `investigations` (open / in_review / escalated / closed); create, update and report are written to `audit_logs`; reports use only stored PostgreSQL evidence | Traceable, restart-safe reports; no LLM and no inference beyond persisted evidence |
+| 2026-12-06 | Persistence-speed work (bulk-load/batching for Supabase inserts) deferred | User decision: not a priority now. Known cost: ~2m46s per 40k-transaction upload + analysis, compute is ~3s |

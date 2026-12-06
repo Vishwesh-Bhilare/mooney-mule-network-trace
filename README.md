@@ -135,6 +135,17 @@ replace-per-dataset (idempotent). Verified load: 2,000 accounts, 40,637 transfer
 6 networks. `GET /api/health` reports `neo4j: available|unavailable`; the API does
 not dual-write on analysis yet (load is an explicit step).
 
+### Graph database — Neo4j (local Docker)
+
+```bash
+# .env: NEO4J_PASSWORD=...  (see .env.example; NEO4J_URI / NEO4J_USER default to bolt://localhost:7687 / neo4j)
+./run.sh neo4j-up      # start Neo4j (Browser: http://localhost:7474)
+./run.sh neo4j-load    # mirror a dataset/analysis into Neo4j
+./run.sh neo4j-down    # stop (data volume kept)
+```
+
+Every `POST /api/analysis/run` also mirrors the graph to Neo4j in the background (best-effort; Supabase stays the record of truth), so viewer uploads are queryable under `/api/graph/*` with the returned `dataset_id`.
+
 ### Demo flow
 
 1. Start the API and open http://localhost:8000
@@ -213,7 +224,7 @@ Full numbers are in `experiments/results.json` (AMLSim run: `experiments/results
 ```
 .
 ├── backend/                 FastAPI app + requirements
-│   └── app/main.py          (+ core/ Supabase & Neo4j config, services/ persistence + graph load)
+│   └── app/                 main.py, api/ (graph, cases), core/, models/, schemas/, services/
 ├── intelligence/            all detection logic (importable package)
 │   ├── ingestion/           loader.py, generator.py, amlsim_adapter.py
 │   ├── graph/               signals.py
@@ -228,7 +239,7 @@ Full numbers are in `experiments/results.json` (AMLSim run: `experiments/results
 ├── experiments/             results.json, results_amlsim.json
 ├── docs/                    architecture, context, workdone, whattodo, run.sh
 ├── docker-compose.yml       local Neo4j service only (Supabase stays hosted)
-├── run.sh                   all | setup | data | eval | api | test | db-init | neo4j-up/load/down
+├── run.sh                   all | setup | data | eval | api | test | db-init | neo4j-up | neo4j-load | neo4j-down | db-init | neo4j-up/load/down
 └── README.md
 ```
 
@@ -252,7 +263,7 @@ Milestone 1 is complete end to end: upload → validate → graph → chains/cyc
 
 Next up (see [`docs/whattodo.md`](docs/whattodo.md)):
 
-- PostgreSQL persistence ✅ (schema + write + DB-backed reads after restart); Neo4j graph mirror ✅ (local Docker + explicit load) — next: cases and report endpoints, API graph queries against Neo4j
+- PostgreSQL persistence ✅, Neo4j graph mirror + Cypher API + dual-write ✅, investigation cases + reports ✅ — next: Alembic migrations, Next.js UI
 - Full Next.js investigation UI (overview, network explorer, account intelligence, workspace, model evaluation)
 - Network behaviour fingerprinting and network evolution detection
 - Evidence-first AI investigation assistant (local LLM summarising stored evidence only)
@@ -263,6 +274,7 @@ Next up (see [`docs/whattodo.md`](docs/whattodo.md)):
 
 ## Limits of the MVP
 
+- Neo4j keeps only the latest analysis per dataset (each upload is a new dataset there); cases are network-level only.
 - Without PostgreSQL the app falls back to purely in-memory storage (analyses do not survive a restart in that mode); with PostgreSQL, datasets/analyses are restored from the DB on demand.
 - The viewer needs internet for the Cytoscape CDN and has not been visually tested.
 - Runtime is ~3–5 s for 40k transactions; scaling to PaySim-sized data (millions of rows) is untested.

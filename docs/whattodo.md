@@ -1,6 +1,6 @@
 # TRACE — What To Do
 
-Prioritised backlog from the milestone-1 + PostgreSQL-persistence state. Done work is in `workdone.md`; the design is in `architecture.md`; the source of truth is `context.md`.
+Prioritised backlog from the milestone-1 + PostgreSQL + Neo4j + cases state. Done work is in `workdone.md`; the design is in `architecture.md`; the source of truth is `context.md`.
 
 Legend: **P0** = blocks the MVP demo / product story · **P1** = core product · **P2** = polish / research.
 
@@ -14,8 +14,8 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 - [ ] Replace `create_all` schema creation with **Alembic migrations** before the schema changes further (initial migration = current 10-table schema in `backend/app/models/tables.py`).
 - [x] `POST /api/cases` — create an investigation case from a network (+ list/get/PATCH status & notes). Account-level cases still open.
 - [x] `GET /api/cases/{id}/report` (JSON or `?format=md`) — generated an investigation report from stored evidence (accounts, paths, patterns, anomaly factors, risk components).
-- [~] Split `backend/app/main.py`: partially done — `core/database.py`, `models/tables.py` and `services/persistence.py` extracted. Remaining: move routes into `api/` and add pydantic request/response models in `schemas/` for every route.
-- [ ] Background jobs for long analyses (Celery + Redis): pipeline compute is ~3 s at 40k transactions, but end-to-end `./run.sh test` against Supabase took ~2m46s (cloud bulk inserts via the pooler), so persistence — not compute — is the current bottleneck to async-ify/batch.
+- [~] Split `backend/app/main.py`: partially done — `core/database.py`, `models/tables.py`, `services/persistence.py`, `services/cases.py`, `api/graph.py`, `api/cases.py` and `schemas/cases.py` extracted. Remaining: move the original routes (upload, analysis, networks, accounts, paths, alerts) out of `main.py` into `api/` and add pydantic request/response models in `schemas/` for them.
+- [ ] Background jobs for long analyses (Celery + Redis): pipeline compute is ~3 s at 40k transactions, but end-to-end `./run.sh test` against Supabase took ~2m46s (cloud bulk inserts via the pooler), so persistence — not compute — is the current bottleneck to async-ify/batch. **Deferred by decision (2026-12-06):** not being worked on for now; first step when revisited is bulk-loading (COPY) instead of batched INSERTs.
 
 ### Frontend (Next.js + TypeScript)
 - [ ] Scaffold the Next.js app (`frontend/`) with the design direction: deep navy/black, clean typography, subtle borders, cyan = normal, amber = suspicious, red = high-priority, minimal animation, no generic AI gradients.
@@ -71,7 +71,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 
 ## P2 — Engineering quality
 
-- [ ] Automated tests: ingestion validation, graph signals, chain detection, TAMR fusion, API endpoints.
+- [ ] Automated tests: ingestion validation, graph signals, chain detection, TAMR fusion, API endpoints, `/api/graph/*` (needs a Neo4j fixture), cases lifecycle + report.
 - [ ] Automated regression tests for what is currently only manually verified: PostgreSQL persistence (upload/analysis rows land in DB), DB-down in-memory fallback (`/api/health` + upload still works), and restart survival (clear caches → old `analysis_id`/`dataset_id` still resolve from PostgreSQL).
 - [ ] (Optional) In-app database browser page (e.g. `/db` viewer): today the DB is inspected via the Supabase Dashboard Table Editor, psql over the pooler `DATABASE_URL` (`\d`, SQL queries), or a GUI client using the Supabase connection details from `.env`; there is no DB page in the TRACE UI.
 - [ ] CI pipeline (lint + tests + eval smoke).
@@ -94,9 +94,8 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 
 ## Demo-critical order (recommended)
 
-1. Cases + report endpoint first if the demo story needs the Investigation Workspace sooner (Neo4j load, Cypher endpoints and dual-write are done — see P0 above).
-2. Frontend scaffold + Overview + Network Explorer against the real API.
-3. Cases + report endpoint (so the Investigation Workspace has something to show).
-4. Investigation Workspace + Model Evaluation screens.
-5. Multi-seed evaluation with CIs (protects every number on the slides).
-6. One differentiator demonstrably working end-to-end (evolution or fingerprinting).
+1. Frontend scaffold + Overview + Network Explorer against the real API (graph and cases endpoints are ready; see P0 above).
+2. Investigation Workspace (cases, paths, evidence timeline, notes) + Model Evaluation screens.
+3. Multi-seed evaluation with CIs (protects every number on the slides).
+4. One differentiator demonstrably working end-to-end (evolution or fingerprinting).
+5. Hardening: Alembic migrations, finish the `main.py` split, tests/CI, persistence speed (deferred).

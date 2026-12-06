@@ -1,6 +1,6 @@
 # TRACE — Work Done
 
-Status: **Milestone 1 complete** (end-to-end MVP pipeline working) + **PostgreSQL persistence complete** (Supabase hosted Postgres — record of truth; write + DB-backed reads after restart) + **Neo4j graph mirror complete** (local Docker; explicit load + background dual-write + Cypher API + viewer expand/trace). Last updated: 2026-12-06.
+Status: **Milestone 1 complete** (end-to-end MVP pipeline working) + **PostgreSQL persistence complete** (Supabase hosted Postgres — record of truth; write + DB-backed reads after restart) + **Neo4j graph mirror complete** (local Docker; explicit load + background dual-write + Cypher API + viewer expand/trace) + **investigation cases + evidence reports complete**. Last updated: 2026-12-06.
 
 The full story is in `context.md`; the system design is in `architecture.md`; what remains is in `whattodo.md`.
 
@@ -13,7 +13,7 @@ The full story is in `context.md`; the system design is in `architecture.md`; wh
 - [x] Product framing: analyst-support B2B enterprise platform (never freezes accounts or declares criminality).
 - [x] Repository structure (`backend/`, `intelligence/`, `frontend/`, `datasets/`, `experiments/`, `docs/`).
 - [x] `context.md` handoff document and `README.md` with run instructions, results and limitations.
-- [x] `run.sh` runner: `all | setup | data | eval | api | test | db-init`.
+- [x] `run.sh` runner: `all | setup | data | eval | api | test | db-init | neo4j-up | neo4j-load | neo4j-down`.
 - [x] Python virtual environment (`.venv`, Python 3.13) with backend dependencies installed.
 
 ## 2. Data layer
@@ -55,8 +55,10 @@ The full story is in `context.md`; the system design is in `architecture.md`; wh
   - `GET /api/accounts/{id}`, `GET /api/accounts/{id}/neighbors`
   - `GET /api/paths` (observed sequences, explicitly not fund attribution)
   - `GET /api/alerts`
+  - `GET /api/graph/*` (Neo4j-backed; see §8)
+  - `POST/GET/PATCH /api/cases[/{id}]`, `GET /api/cases/{id}/report` (see §9)
   - `GET /` → viewer
-- [x] Minimal Cytoscape network viewer (`frontend/viewer.html`): upload CSV → Analyse → click a network.
+- [x] Minimal Cytoscape network viewer (`frontend/viewer.html`): upload CSV → Analyse → click a network; click an account to expand neighbours or trace a path (Neo4j); open a case + report from a network.
 - [x] Smoke test (`./run.sh test`): upload → analyse → assert networks detected. Latest run: **6 networks detected**.
 
 ## 5. Evaluation
@@ -85,7 +87,7 @@ Network level: ring recall = 1.00, mean best Jaccard = 0.75, networks detected =
 
 ## 6. PostgreSQL persistence (Supabase hosted — only database)
 
-Decision: **Supabase hosted PostgreSQL** via Session-pooler `DATABASE_URL`. There is no on-machine database (the earlier setup was removed completely — no service, volume, or fallback config). Supabase API keys live only in the git-ignored local `.env`. Neo4j is planned next.
+Decision: **Supabase hosted PostgreSQL** via Session-pooler `DATABASE_URL`. There is no on-machine database (the earlier setup was removed completely — no service, volume, or fallback config). Supabase API keys live only in the git-ignored local `.env`. The Neo4j mirror followed in §7-§8.
 
 - [x] Hosted infrastructure — Supabase managed Postgres reached via its pooler `DATABASE_URL` in `.env`; tables created with `./run.sh db-init`. No local database process/service is run.
 - [x] Config — `.env.example` committed (`.env` git-ignored, `!.env.example` exception in `.gitignore`) with Supabase placeholders only; real `DATABASE_URL` (pooler URI) and API keys exist solely in the local `.env`. `postgres://`/`postgresql://` URLs are normalised to psycopg v3 in code.

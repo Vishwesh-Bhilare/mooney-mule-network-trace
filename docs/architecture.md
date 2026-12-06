@@ -52,10 +52,10 @@ This document describes the system **as built today** (milestone 1) and the targ
                     │                                             │
                     │  GET /  → frontend/viewer.html              │
                     └─────────────────────────────────────────────┘
-                        storage: in-memory dicts (DATASETS, ANALYSES)
+                        storage: Supabase PostgreSQL + in-memory cache; Neo4j mirror (see §4)
 ```
 
-- **Backend:** Python + FastAPI, one app (`backend/app/main.py`), in-memory storage.
+- **Backend:** Python + FastAPI app (`backend/app/main.py`) with routers in `backend/app/api/` (graph, cases); Supabase PostgreSQL is the record of truth with an in-memory cache fallback; Neo4j is a graph mirror.
 - **Intelligence layer:** importable Python package (`intelligence/`) that does all detection; the backend only orchestrates.
 - **Frontend:** minimal single-file Cytoscape viewer (`frontend/viewer.html`); needs internet for the Cytoscape CDN.
 - **Runtime:** `run.sh` (setup / data / eval / api / test) or the three commands in the README.
@@ -74,8 +74,12 @@ mooney-mule-network-trace/            (repo root == TRACE/)
 ├── run.sh                            all|setup|data|eval|api|test runner
 ├── backend/
 │   ├── requirements.txt              fastapi, uvicorn, python-multipart,
-│   │                                 pandas, numpy, networkx, scikit-learn, httpx
-│   └── app/main.py                   FastAPI app (all routes)
+│   │                                 pandas, numpy, networkx, scikit-learn, httpx,
+│   │                                 sqlalchemy, psycopg, python-dotenv, neo4j
+│   └── app/                          main.py (core routes), api/ (graph.py, cases.py),
+│                                     core/ (database, graph_database, load_neo4j),
+│                                     models/tables.py, schemas/, services/
+├── docker-compose.yml                local Neo4j
 ├── intelligence/                     detection logic (importable package)
 │   ├── pipeline.py                   end-to-end orchestration
 │   ├── ingestion/                    loader.py (validation), generator.py
@@ -177,7 +181,7 @@ TAMR weights and chain parameters are hypotheses, not validated values (see `con
 
 ## 6. API surface
 
-All routes are under `/api`; most take `analysis_id` as a query parameter. Storage is in-memory, so analyses do not survive a restart.
+All routes are under `/api`; most take `analysis_id` as a query parameter. Analyses persist in PostgreSQL and are restored on a cache miss. `/api/graph/*` routes take `dataset_id` and read from Neo4j.
 
 | Endpoint | Status | Notes |
 |---|---|---|
@@ -234,7 +238,7 @@ Metrics: PR-AUC, precision, recall, F1, FPR, network recall (ring found if ≥50
 | Network grouping only on chain-evidence edges | Plain adjacency merged all six rings into one giant network |
 | Chain window 6h, min value 2,000, evidence depth 3+ | Reduced chance chains; tuned after viewing results on synthetic data, so results are optimistic |
 | Account age excluded from features | Avoid a trivially easy synthetic signal |
-| In-memory storage for milestone 1 | Keep the monolith simple until the pipeline is proven |
+| In-memory first, then PostgreSQL record of truth + Neo4j mirror | Keep the monolith simple until the pipeline was proven, then add persistence and graph queries |
 
 ---
 
@@ -248,4 +252,4 @@ Metrics: PR-AUC, precision, recall, F1, FPR, network recall (ring found if ≥50
 - Only the best predecessor per transfer is tracked, so some cycles/branching chains are missed.
 - Betweenness is sampled (k=300).
 - Viewer needs internet for the Cytoscape CDN and has not been visually tested.
-- No persistence, no cases/reports, no Next.js UI yet.
+- No Next.js UI yet (single-file viewer). Cases are network-level only. Neo4j keeps only the latest analysis per dataset, and `/api/graph/cycles` returns one entry per cycle round.
