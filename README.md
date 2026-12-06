@@ -220,6 +220,7 @@ Full numbers are in `experiments/results.json` (AMLSim run: `experiments/results
 | Doc | Contents |
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | System design, data model, pipeline, API, decisions |
+| [`docs/algorithms.md`](docs/algorithms.md) | Every algorithm in detail: theory, exact implementation, parameters, limitations |
 | [`docs/context.md`](docs/context.md) | Team handoff: product direction, rules, decisions log |
 | [`docs/workdone.md`](docs/workdone.md) | Completed milestones |
 | [`docs/whattodo.md`](docs/whattodo.md) | Prioritised backlog |
