@@ -1,9 +1,13 @@
-"""PostgreSQL connection handling (local by default, DATABASE_URL-configurable).
+"""PostgreSQL connection handling (Supabase via DATABASE_URL, local Docker fallback).
 
 The app falls back to in-memory storage when PostgreSQL is unreachable, so a
 missing database never breaks the Milestone-1 demo flow. Point DATABASE_URL at
-any standard Postgres (local Docker, or a hosted instance such as Supabase)
-and no code changes are needed.
+any standard Postgres — Supabase (Session pooler, port 6543, recommended) or
+local Docker — and no code changes are needed. Supabase API keys
+(SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY / SUPABASE_SECRET_KEY) are read from
+the git-ignored repo-root .env for future API/auth use; the SQLAlchemy engine
+connects over the Postgres wire protocol via DATABASE_URL, never via API keys.
+Never log or commit those key values.
 """
 from __future__ import annotations
 
@@ -38,7 +42,14 @@ def _normalise_url(url: str) -> str:
 
 DATABASE_URL = _normalise_url(os.getenv("DATABASE_URL", DEFAULT_URL))
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True, future=True)
+# Supabase API settings from .env (not used by the SQLAlchemy engine; keep secret).
+SUPABASE_URL = os.getenv("SUPABASE_URL", "")
+SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
+SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY", "")
+
+# Supabase's transaction pooler (port 6543) does not support prepared statements.
+_connect_args = {"prepare_threshold": None} if "pooler.supabase.com" in DATABASE_URL else {}
+engine = create_engine(DATABASE_URL, pool_pre_ping=True, future=True, connect_args=_connect_args)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

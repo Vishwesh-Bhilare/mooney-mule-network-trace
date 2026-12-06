@@ -90,25 +90,35 @@ uvicorn backend.app.main:app --reload         # http://localhost:8000  (docs at 
 
 Port can be overridden with `PORT=9000 ./run.sh api`.
 
-### Database — local PostgreSQL (Docker)
+### Database — Supabase PostgreSQL (local Docker fallback)
 
 ```bash
-cp .env.example .env   # local settings; adjust POSTGRES_PORT if 5432 is taken
-./run.sh db-up         # start PostgreSQL 16 (docker compose, volume trace_pgdata)
-./run.sh db-init       # create tables: datasets, accounts, transactions, analyses,
+cp .env.example .env   # fill Supabase values; .env is git-ignored, never commit keys
+./run.sh db-init       # create tables in Supabase: datasets, accounts, transactions, analyses,
                        #   account_features, network_alerts, network_members,
                        #   evidence, investigations, audit_logs
-./run.sh db-down       # stop PostgreSQL      (./run.sh db-logs to tail logs)
+./run.sh test          # verify: [test] OK: 6 networks detected
 ```
 
-Uploads and analyses are written to PostgreSQL (`DATABASE_URL`, default
-`postgresql+psycopg://trace:trace@localhost:5432/trace`); on a cache miss the
+Supabase setup: in the project dashboard copy **Project URL + publishable/secret
+keys** (Project Settings → API) into `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` /
+`SUPABASE_SECRET_KEY` in `.env`, and the **Session pooler** connection string
+(Dashboard → Connect) into `DATABASE_URL`
+(`postgresql+psycopg://postgres.<ref>:<db-password>@aws-0-<region>.pooler.supabase.com:6543/postgres`).
+The app connects to the database over the Postgres wire protocol via
+`DATABASE_URL` (API keys are not used by the SQLAlchemy engine). `./run.sh db-up`
+still starts a local Docker PostgreSQL (`trace_pgdata` volume,
+`./run.sh db-down|db-logs`) as fallback — point `DATABASE_URL` at
+`postgresql+psycopg://trace:trace@localhost:5432/trace` (adjust `POSTGRES_PORT`
+in `.env` if 5432 is taken) to use it.
+
+Uploads and analyses are written to PostgreSQL; on a cache miss the
 API rebuilds datasets/analyses from PostgreSQL, so `dataset_id`/`analysis_id`
 keep working after a restart (the in-memory cache is only a fallback when
-PostgreSQL is unreachable — `GET /api/health` reports DB status). Neo4j graph
-load is the next step. If port 5432 is taken on your machine, set
-`POSTGRES_PORT` (and the port in `DATABASE_URL`) in `.env` — the Docker
-container reads the same file.
+PostgreSQL is unreachable — `GET /api/health` reports DB status). Existing
+local data is **not** auto-migrated: run `./run.sh test` (or upload+analyse)
+to populate Supabase, or dump/restore — see `docs/context.md` Decisions log.
+Neo4j graph load is the next step.
 
 ### Demo flow
 

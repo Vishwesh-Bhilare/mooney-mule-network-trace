@@ -85,7 +85,7 @@ Network level: ring recall = 1.00, mean best Jaccard = 0.75, networks detected =
 
 ## 6. PostgreSQL persistence (local, Docker)
 
-Decision: **local PostgreSQL 16 via Docker** (no Supabase/cloud dependency for now, per the local-first hard rule in `context.md`); hosted Postgres remains a config-only switch later via `DATABASE_URL`. Neo4j is planned next, also local.
+Decision: started **local PostgreSQL 16 via Docker**, then switched to **Supabase hosted PostgreSQL** as primary (Session pooler `DATABASE_URL`); local Docker remains an optional fallback only, not in the write path when `DATABASE_URL` points to Supabase. Supabase API keys live only in the git-ignored local `.env`. Neo4j is planned next, also local.
 
 - [x] Local infrastructure — `docker-compose.yml`: `postgres:16-alpine` service `trace-postgres`, healthcheck (`pg_isready`), persistent volume `trace_pgdata`, port from `POSTGRES_PORT` in `.env` (default 5432).
 - [x] Config — `.env.example` committed (`.env` git-ignored, `!.env.example` exception in `.gitignore`); `DATABASE_URL` defaults to `postgresql+psycopg://trace:trace@localhost:5432/trace` and accepts `postgres://`/`postgresql://` URLs (normalised to psycopg v3).
@@ -102,6 +102,7 @@ Decision: **local PostgreSQL 16 via Docker** (no Supabase/cloud dependency for n
   - `./run.sh test` → `[test] OK: 6 networks detected`; per run persisted **40,637 transactions, 2,000 accounts, 2,000 account_features, 6 network_alerts, 102 evidence rows (91 chain + 11 cycle)** (counts accumulate across runs in a dev DB).
   - DB-down fallback: with `DATABASE_URL` pointing at a dead port, `/api/health` reports `unavailable (in-memory fallback)` and upload still returns 200 from cache.
   - Restart survival: clearing `DATASETS`/`ANALYSES` in-process and querying the old `analysis_id` from PostgreSQL returned status, 6 networks, network detail, top alert (`ACC01935`, R=93.9), account card, neighbors and paths; re-running analysis on the old `dataset_id` also worked and persisted a new analysis.
+  - Supabase switch (2026-12-06): with real pooler `DATABASE_URL` in local `.env` only, `./run.sh db-init` created the 10 tables in Supabase and `./run.sh test` wrote directly to Supabase (verified counts: 1 dataset, 40,637 transactions, 2,000 account_features, 6 network_alerts NET001–NET006, 102 evidence). Cloud bulk inserts are slower (~2–3 min for 40k rows via pooler) than local Docker.
 
 Explicitly not part of this step: Neo4j load, Alembic migrations (schema is created with `create_all` for now), cases/report endpoints (table exists, endpoints do not).
 

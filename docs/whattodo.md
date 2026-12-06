@@ -9,7 +9,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 ## P0 — Finish the MVP contract
 
 ### Backend & persistence
-- [x] **PostgreSQL** persistence done (local Docker Postgres, SQLAlchemy schema for `accounts`, `transactions`, `account_features`, `network_alerts`, `investigations`, `evidence`, `audit_logs` + `datasets`/`analyses`/`network_members`; uploads/analyses written via `DATABASE_URL`, API cache-miss reads rebuilt from PostgreSQL so ids survive restarts; in-memory fallback retained when the DB is down).
+- [x] **PostgreSQL** persistence done (Supabase hosted Postgres via Session-pooler `DATABASE_URL` in local `.env`, local Docker fallback retained; SQLAlchemy schema for `accounts`, `transactions`, `account_features`, `network_alerts`, `investigations`, `evidence`, `audit_logs` + `datasets`/`analyses`/`network_members`; uploads/analyses written via `DATABASE_URL`, API cache-miss reads rebuilt from PostgreSQL so ids survive restarts; in-memory fallback retained when the DB is down).
 - [ ] **Next:** load the transaction graph into local **Neo4j** (`(:Account)-[:TRANSFER]->(:Account)`, Docker service alongside Postgres) and use it for graph queries. Keep NetworkX for batch/algorithm work.
 - [ ] Replace `create_all` schema creation with **Alembic migrations** before the schema changes further (initial migration = current 10-table schema in `backend/app/models/tables.py`).
 - [ ] `POST /api/cases` — create an investigation case from a network/alert.
