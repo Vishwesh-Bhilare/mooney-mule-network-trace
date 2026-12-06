@@ -8,6 +8,12 @@
  "n_accounts": 2000,
  "n_planted_mules": 57,
  "alert_budget": 0.03,
+ "chain_params": {
+  "window_s": 21600,
+  "min_ratio": 0.4,
+  "min_amount": 2000
+ },
+ "pt_window_s": 43200,
  "pipeline_seconds": 1.62,
  "account_level": {
   "E1 rule-based baseline": {
