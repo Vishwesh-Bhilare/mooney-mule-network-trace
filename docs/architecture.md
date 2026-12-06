@@ -1,0 +1,242 @@
+# TRACE — Architecture
+
+Financial Crime Network Intelligence Platform. Analyst-support system: scores rank accounts for review and are not findings of wrongdoing.
+
+This document describes the system **as built today** (milestone 1) and the target architecture it is designed to grow into.
+
+---
+
+## 1. Design principles
+
+1. Network-level detection, not isolated transaction classification.
+2. Real graph algorithms and real ML — no hardcoded outputs.
+3. Every risk score is explainable and traceable to transaction IDs / graph evidence.
+4. Evidence-based propagation only: an account is never flagged just because it transacted with a risky one.
+5. Observed transfer paths are **not** fund attribution (money is fungible).
+6. Graph patterns (hubs, cycles) are not proof of crime.
+7. Synthetic data is always labelled synthetic.
+8. Modular monolith, local processing, no paid APIs or cloud dependencies.
+9. No LLM as a source of evidence.
+10. Datasets, credentials and sensitive records stay out of Git.
+
+---
+
+## 2. High-level architecture (current)
+
+```
+                    ┌─────────────────────────────────────────────┐
+                    │              FastAPI (backend/app/main.py)  │
+  CSV upload ──────▶│  POST /api/data/upload                      │
+                    │    └─ intelligence/ingestion/loader.py      │
+                    │       validate + normalise → DataFrame      │
+                    │                                             │
+                    │  POST /api/analysis/run                     │
+                    │    └─ intelligence/pipeline.py  (run)       │
+                    │       ├─ graph/signals.py      build_graph  │
+                    │       ├─ features/behaviour.py account_/    │
+                    │       │                        passthrough_ │
+                    │       │                        features,    │
+                    │       │                        IsolationForest│
+                    │       ├─ temporal/chains.py    find_chains, │
+                    │       │                        chain_evidence│
+                    │       ├─ graph/signals.py      structural_  │
+                    │       │                        signals      │
+                    │       ├─ risk/tamr.py          fuse,        │
+                    │       │                        group_networks,│
+                    │       │                        network_risk  │
+                    │       └─ temporal/paths.py     find_paths   │
+                    │                                             │
+                    │  GET /api/networks, /networks/{id},          │
+                    │      /accounts/{id}, /accounts/{id}/neighbors│
+                    │      /paths, /alerts, /analysis/status/{id}  │
+                    │                                             │
+                    │  GET /  → frontend/viewer.html              │
+                    └─────────────────────────────────────────────┘
+                        storage: in-memory dicts (DATASETS, ANALYSES)
+```
+
+- **Backend:** Python + FastAPI, one app (`backend/app/main.py`), in-memory storage.
+- **Intelligence layer:** importable Python package (`intelligence/`) that does all detection; the backend only orchestrates.
+- **Frontend:** minimal single-file Cytoscape viewer (`frontend/viewer.html`); needs internet for the Cytoscape CDN.
+- **Runtime:** `run.sh` (setup / data / eval / api / test) or the three commands in the README.
+
+---
+
+## 3. Repository layout
+
+```
+mooney-mule-network-trace/            (repo root == TRACE/)
+├── architecture.md                   this file
+├── workdone.md                       what is complete
+├── whattodo.md                       prioritised backlog
+├── context.md                        team handoff / single source of truth
+├── README.md                         run instructions, results, limitations
+├── run.sh                            all|setup|data|eval|api|test runner
+├── backend/
+│   ├── requirements.txt              fastapi, uvicorn, python-multipart,
+│   │                                 pandas, numpy, networkx, scikit-learn, httpx
+│   └── app/main.py                   FastAPI app (all routes)
+├── intelligence/                     detection logic (importable package)
+│   ├── pipeline.py                   end-to-end orchestration
+│   ├── ingestion/                    loader.py (validation), generator.py
+│   │                                 (synthetic data), amlsim_adapter.py
+│   ├── graph/signals.py              graph build, communities, centrality
+│   ├── temporal/                     chains.py, paths.py
+│   ├── features/behaviour.py         account features, Isolation Forest, pass-through
+│   ├── anomaly/                      (empty placeholder)
+│   ├── risk/tamr.py                  fusion, grouping, network risk, explanations
+│   └── evaluation/                   run.py (experiments), diagnose_amlsim.py
+├── frontend/viewer.html              minimal Cytoscape viewer
+├── datasets/
+│   ├── raw/                          transactions.csv, accounts.csv, alerts.csv
+│   └── processed/
+│       ├── synthetic_v1/             transactions.csv, accounts.csv, ground_truth.json
+│       └── amlsim_v1/                transactions.csv, accounts.csv,
+│                                     ground_truth.json, summary.json
+└── experiments/                      results.json, results_amlsim.json
+```
+
+---
+
+## 4. Data model
+
+### Canonical transaction schema (CSV upload)
+
+| Column | Required | Notes |
+|---|---|---|
+| transaction_id | yes | unique; duplicates rejected |
+| source_account | yes | |
+| destination_account | yes | self-transfers rejected |
+| amount | yes | must be > 0 |
+| timestamp | yes | parseable datetime |
+| transaction_type | no | defaults to `TRANSFER` |
+| channel | no | defaults to `UNKNOWN` |
+| label | no | optional; the pipeline never reads it |
+
+The loader (`intelligence/ingestion/loader.py`) validates and normalises, returning rejection counts alongside the cleaned DataFrame.
+
+### Graph representation
+
+Directed temporal graph `G(t) = (V, E(t), X(t))`:
+
+- `V` = accounts
+- `E` = directed transfers `(u, v, amount, timestamp, channel)`
+- `X` = account/transaction attributes
+
+The pipeline graph is a `networkx.DiGraph` aggregated per account pair (summed amount, count, first/last time). Raw transactions stay in the DataFrame. Planned analysis windows: 1h, 24h, 7d, 30d (not yet implemented as snapshots).
+
+### Planned persistence (target, not built)
+
+PostgreSQL tables: `accounts`, `transactions`, `account_features`, `network_alerts`, `investigations`, `evidence`, `audit_logs`.
+
+Neo4j schema:
+
+```cypher
+(:Account {account_id, account_type, created_at, risk_score})
+  -[:TRANSFER {transaction_id, amount, timestamp, channel}]->
+(:Account)
+```
+
+PostgreSQL holds the records of truth; Neo4j holds relationships for graph queries; NetworkX is used for algorithm experimentation and batch analysis.
+
+---
+
+## 5. Detection pipeline
+
+`intelligence/pipeline.py::run(tx, chain_kw=None, pt_window_s=12h)`:
+
+1. **Build graph** (`graph/signals.py`) — aggregate directed account graph.
+2. **Behavioural features** (`features/behaviour.py`) — velocity, amount stats, counterparties, ratio, bursts, degree (log-scaled; account age deliberately excluded).
+3. **Pass-through features** (`features/behaviour.py`) — for each incoming transfer, whether ≥80% of its amount left within 12h.
+4. **Chains and cycles** (`temporal/chains.py`) — time-ordered edge DP:
+   - extend a chain if the account received a transfer within the last 6h
+   - amount between 0.4x and 1.02x of the incoming amount
+   - minimum link value 2,000; depth capped at 6
+   - cycle flagged when returning to the start after 3+ hops; back-and-forth ignored
+5. **Chain evidence** (`temporal/chains.py`) — per-account longest depth, path transaction IDs, cycle edges.
+6. **Structural signals** (`graph/signals.py`) — Louvain communities, betweenness (sampled k=300), degree, temporal-cycle membership.
+7. **Isolation Forest** (`features/behaviour.py`) on the behavioural feature matrix → `Sb`.
+8. **Signal normalisation to 0–100:**
+   - `St` = 100 × forwarded fraction × min(forwarded count, 3)/3
+   - `Sf` = min(100, 25 × (longest chain depth − 1))  → 2 hops = 25 … 6 hops = 100
+   - `Sg` from structural signals
+9. **TAMR fusion** (`risk/tamr.py`): `R(i) = 0.30·Sg + 0.25·Sb + 0.25·St + 0.20·Sf`
+10. **Network grouping** (`risk/tamr.py`) — accounts are linked only by transfers lying on 3+ hop chains; each account needs its own risk in the top 8% to stay; a component needs ≥3 members and at least one account in the top 3%.
+11. **Network risk**: `R(C) = 0.4·Mean + 0.4·P90 + 0.2·Coordination`, where coordination = share of outgoing volume that stays inside the network.
+12. Returns graph, scores DataFrame, networks, evidence maps and an explain function.
+
+TAMR weights and chain parameters are hypotheses, not validated values (see `context.md` §18 Decisions log).
+
+---
+
+## 6. API surface
+
+All routes are under `/api`; most take `analysis_id` as a query parameter. Storage is in-memory, so analyses do not survive a restart.
+
+| Endpoint | Status | Notes |
+|---|---|---|
+| POST `/api/data/upload` | done | multipart CSV → `dataset_id` + validation report |
+| POST `/api/analysis/run` | done | synchronous, ~3 s for 40k transactions |
+| GET `/api/analysis/status/{id}` | done | |
+| GET `/api/networks` | done | summary list |
+| GET `/api/networks/{id}` | done | accounts, edges, transaction IDs, caveat |
+| GET `/api/accounts/{id}` | done | risk, components + weighted contributions, factors, chain/cycle evidence, community |
+| GET `/api/accounts/{id}/neighbors` | done | in/out neighbours |
+| GET `/api/paths` | done | bounded timestamp-aware path search (max 6 hops) |
+| GET `/api/alerts` | done | ranked accounts by risk |
+| POST `/api/cases` | not built | |
+| GET `/api/cases/{id}/report` | not built | |
+
+FastAPI auto-docs are served at `/docs`; the viewer is served at `/`.
+
+---
+
+## 7. Datasets
+
+| Dataset | Location | Role |
+|---|---|---|
+| Synthetic generator | `intelligence/ingestion/generator.py` → `datasets/processed/synthetic_v1` | Current evaluation data: 2,000 accounts, ~40,600 transactions, 57 planted mule accounts in 6 rings (4 layering chains, 2 cycles), plus marketplace hubs and payroll bursts as hard negatives. Ground truth is a separate file so the pipeline cannot see labels. |
+| IBM AMLSim | `intelligence/ingestion/amlsim_adapter.py` → `datasets/processed/amlsim_v1` | Planned primary dataset (converted output). |
+| PaySim | not integrated | Secondary, anomaly experiments only. |
+| BankSim / Elliptic | not integrated | Optional benchmarks. |
+
+---
+
+## 8. Evaluation
+
+`intelligence/evaluation/run.py` compares four methods at a fixed alert budget (top 3% of accounts, chosen in advance, not from labels):
+
+- E1 rule-based baseline
+- E2 behavioural ML (Isolation Forest)
+- E3 graph intelligence (Sg)
+- E4 TRACE hybrid (TAMR)
+- plus ablations: temporal pass-through only (St), chain only (Sf)
+
+Metrics: PR-AUC, precision, recall, F1, FPR, network recall (ring found if ≥50% of members sit in one detected network), best-match Jaccard, network purity, pipeline latency. Output: `experiments/results.json` (`results_amlsim.json` for the AMLSim run).
+
+---
+
+## 9. Design decisions and constraints
+
+| Decision | Reason |
+|---|---|
+| Hybrid graph + ML + behavioural, network-level | Project direction |
+| Own synthetic generator as interim dataset | AMLSim not reachable from the build environment |
+| Network grouping only on chain-evidence edges | Plain adjacency merged all six rings into one giant network |
+| Chain window 6h, min value 2,000, evidence depth 3+ | Reduced chance chains; tuned after viewing results on synthetic data, so results are optimistic |
+| Account age excluded from features | Avoid a trivially easy synthetic signal |
+| In-memory storage for milestone 1 | Keep the monolith simple until the pipeline is proven |
+
+---
+
+## 10. Known limitations
+
+- Synthetic data only so far; the detector and generator share assumptions (fast forwarding, split amounts, cycles).
+- Single seed, no confidence intervals, no chronological train/test split.
+- Chain parameters were adjusted on the same dataset used for reporting → optimistic numbers.
+- Isolation Forest alone ranks hubs and payroll accounts as most unusual (0 precision at the budget) — an honest finding.
+- Networks have purity ≈ 0.75; some non-mule accounts get pulled in.
+- Only the best predecessor per transfer is tracked, so some cycles/branching chains are missed.
+- Betweenness is sampled (k=300).
+- Viewer needs internet for the Cytoscape CDN and has not been visually tested.
+- No persistence, no cases/reports, no Next.js UI yet.
