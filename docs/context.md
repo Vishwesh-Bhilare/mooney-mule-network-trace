@@ -167,6 +167,7 @@ Datasets:
 | GET `/graph/datasets`, `/graph/alerts`, `/graph/networks[/{id}]` | done (Neo4j; take `dataset_id`) |
 | GET `/graph/accounts/{id}/neighbors`, `/graph/accounts/{id}/expand` | done (Neo4j) |
 | GET `/graph/paths`, `/graph/cycles` | done (Neo4j; time-ordered and gap-bounded; timeouts return 504) |
+| GET `/analyses`, `/overview` | done (PostgreSQL, computed in SQL; for the Overview screen) |
 
 Most routes take `analysis_id` as a query parameter; the `/graph/*` routes take `dataset_id`. Each account card returns risk, the four components with weighted contributions, plain-language factors, and chain and cycle evidence transaction IDs. Keep request and response schemas consistent as you add routes; move them into `backend/app/schemas/`.
 
@@ -261,3 +262,4 @@ Seven slides: (1) TRACE, (2) Problem, (3) Solution: hybrid temporal graph intell
 | 2026-12-06 | Graph API answers from Cypher with query timeouts (504); paths and cycles are time-ordered and gap-bounded | Stops hub-heavy queries from hanging; same "observed sequences, not fund attribution" caveat as `/api/paths` |
 | 2026-12-06 | Investigation cases are network-level, stored in `investigations` (open / in_review / escalated / closed); create, update and report are written to `audit_logs`; reports use only stored PostgreSQL evidence | Traceable, restart-safe reports; no LLM and no inference beyond persisted evidence |
 | 2026-12-06 | Persistence-speed work (bulk-load/batching for Supabase inserts) deferred | User decision: not a priority now. Known cost: ~2m46s per 40k-transaction upload + analysis, compute is ~3s |
+| 2026-12-06 | CORS enabled for the Next.js dev origin (`CORS_ORIGINS`, default localhost:3000); `/api/overview` computed in SQL instead of restoring the analysis | Unblocks the frontend and avoids rebuilding the graph just to render the Overview screen |

@@ -469,7 +469,7 @@ whose hops are time-ordered (each `t` ≥ the previous one and within
 `max_gap_h`, default 24h) and that repeat no account; results are ordered by
 (hops, total hours). `GET /api/graph/cycles` does the same for cycles (3–6
 hops) among accounts flagged `in_temporal_cycle`, and returns one entry per
-round of a cycle (not yet deduplicated). Both are dataset-scoped, run with
+distinct account set (the fastest traversal is kept). Both are dataset-scoped, run with
 query timeouts, and are investigation aids that feed no score.
 
 ---

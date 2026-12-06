@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import io
 import logging
+import os
 import uuid
 
 import pandas as pd
 from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -22,6 +24,7 @@ from backend.app.core.graph_database import get_driver, neo4j_status
 from backend.app.services.graph_persistence import load_graph
 from backend.app.api.graph import router as graph_router
 from backend.app.api.cases import router as cases_router
+from backend.app.api.overview import router as overview_router
 from backend.app.services import persistence
 from intelligence.ingestion.loader import ValidationError, normalise
 from intelligence.pipeline import run as run_pipeline
@@ -35,6 +38,9 @@ DATASETS: dict[str, dict] = {}   # in-memory cache / fallback (PostgreSQL persis
 ANALYSES: dict[str, dict] = {}
 app.include_router(graph_router)
 app.include_router(cases_router)
+app.include_router(overview_router)
+app.add_middleware(CORSMiddleware, allow_methods=["*"], allow_headers=["*"],
+                   allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if o.strip()])
 
 
 _TABLES_ENSURED = False

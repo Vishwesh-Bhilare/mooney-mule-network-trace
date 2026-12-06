@@ -143,11 +143,15 @@ def cycles(dataset_id: str, min_len: int = Query(3, ge=2, le=6), max_len: int = 
                (rs[-1].t - rs[0].t) / 3600.0 AS total_hours,
                [r IN rs | r.transaction_id] AS transaction_ids,
                [r IN rs | r.amount] AS amounts""", timeout=30, d=dataset_id, gap=max_gap_h * 3600.0)
-    seen, out = set(), []
-    for r in rows:  # same cycle can be found from several start accounts
-        k = frozenset(r["transaction_ids"])
-        if k not in seen:
-            seen.add(k)
-            out.append(r)
-    out.sort(key=lambda r: (-r["hops"], r["total_hours"]))
+    best: dict = {}
+    for r in rows:  # one cycle is found from every start account and every round: keep one per account set
+        k = frozenset(r["accounts"])
+        e = best.get(k)
+        if e is None:
+            best[k] = {**r, "instances": 1}
+        else:
+            e["instances"] += 1
+            if r["total_hours"] < e["total_hours"]:  # keep the fastest traversal as the representative
+                e.update({f: r[f] for f in ("accounts", "hops", "total_hours", "transaction_ids", "amounts")})
+    out = sorted(best.values(), key=lambda r: (-r["hops"], r["total_hours"]))
     return {"note": "Observed transfer cycles, not proof of wrongdoing.", "cycles": out[:limit]}

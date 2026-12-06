@@ -196,7 +196,8 @@ All routes are under `/api`; most take `analysis_id` as a query parameter. Analy
 | GET `/api/alerts` | done | ranked accounts by risk |
 | GET `/api/graph/datasets`, `/alerts`, `/networks`, `/networks/{id}` | done | Neo4j-backed, take `dataset_id` |
 | GET `/api/graph/accounts/{id}/neighbors`, `/expand` | done | in/out counterparties; 1-3 hop expansion |
-| GET `/api/graph/paths`, `/cycles` | done | time-ordered path search (≤5 hops) and cycles via Cypher |
+| GET `/api/graph/paths`, `/cycles` | done | time-ordered path search (≤5 hops) and cycles via Cypher (cycles deduplicated per account set) |
+| GET `/api/analyses`, `/api/overview` | done | list analyses; Overview stats computed in SQL from PostgreSQL |
 | POST `/api/cases`, GET `/api/cases`, GET/PATCH `/api/cases/{id}` | done | cases on `investigations`; audited |
 | GET `/api/cases/{id}/report` | done | evidence report from PostgreSQL, JSON or `?format=md` |
 

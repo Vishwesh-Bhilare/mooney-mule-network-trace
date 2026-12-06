@@ -136,7 +136,7 @@ Explicitly not part of this step: API endpoints serving graph queries from Neo4j
 - [x] **Viewer** — `frontend/viewer.html`: click an account → *Expand neighbours* (top 15 in/out by amount) and *Trace path from here* (click a second node; shortest time-ordered path highlighted red with transaction IDs).
 - [x] **Verified** — all endpoints return data matching PostgreSQL (top alert `ACC01935` R=93.9, NET001-NET006); a UI upload appeared in `/api/graph/networks` within ~15 s; expand and trace path exercised in the viewer.
 
-Known limits: Neo4j keeps only the latest analysis per dataset; each upload creates a new dataset in Neo4j (no pruning); `/cycles` returns one entry per round of the same cycle (not deduplicated); expand/trace can pull in accounts outside the network.
+Known limits: Neo4j keeps only the latest analysis per dataset; each upload creates a new dataset in Neo4j (no pruning); `/cycles` is deduplicated per account set (see §10); expand/trace can pull in accounts outside the network.
 
 ---
 
@@ -147,6 +147,14 @@ Known limits: Neo4j keeps only the latest analysis per dataset; each upload crea
 - [x] **Viewer** — network details have *Open case + report*.
 
 Known limits: cases link to a network only (no account-level cases); no auth/actor identity beyond `created_by`; report timeline capped at 500 transfers.
+
+---
+
+## 10. Frontend-ready API (2026-12-06)
+
+- [x] `GET /api/analyses` (list persisted analyses) and `GET /api/overview?analysis_id=` (transactions, volume, accounts, networks, high-priority / review counts at R>=70 / R>=50, risk histogram, daily activity, top networks and accounts). Computed in SQL from PostgreSQL, so no analysis restore or graph rebuild (`backend/app/api/overview.py`).
+- [x] CORS enabled for the Next.js dev origin (`CORS_ORIGINS`, default `http://localhost:3000,http://127.0.0.1:3000`).
+- [x] `/api/graph/cycles` deduplicated per account set (fastest traversal kept, `instances` = traversals found).
 
 ---
 
