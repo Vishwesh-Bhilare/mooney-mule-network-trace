@@ -81,7 +81,9 @@ class Transaction(Base):
             name="fk_transactions_destination_account", ondelete="CASCADE"),
     )
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    # Integer on SQLite (autoincrements), BIGINT on PostgreSQL (see JSONType note above).
+    id: Mapped[int] = mapped_column(Integer().with_variant(BigInteger, "postgresql"),
+                                    primary_key=True, autoincrement=True)
     dataset_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("datasets.id", ondelete="CASCADE"), index=True, nullable=False)
     transaction_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
@@ -227,10 +229,39 @@ class Investigation(Base):
     updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), onupdate=func.now())
 
 
+class AccountControl(Base):
+    """Admin control state for one account within one analysis (TRACE-internal).
+
+    TRACE is an analyst-support system: a control row is only a status flag
+    inside TRACE (held / risk_reported / released) recorded by a logged-in
+    admin. It does not stop, freeze or alter any real bank transaction or
+    account. Current-state row (unique per analysis+account); every change
+    is also written to audit_logs.
+    """
+
+    __tablename__ = "account_controls"
+    __table_args__ = (UniqueConstraint("analysis_id", "account_id",
+                                       name="uq_account_controls_analysis_account"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    analysis_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("analyses.id", ondelete="CASCADE"), index=True, nullable=False)
+    account_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
+    transaction_id: Mapped[str | None] = mapped_column(String(128))
+    status: Mapped[str] = mapped_column(String(32), default="held", nullable=False)
+    reason: Mapped[str | None] = mapped_column(Text)
+    updated_by: Mapped[str | None] = mapped_column(String(128))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+
 class AuditLog(Base):
     __tablename__ = "audit_logs"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(Integer().with_variant(BigInteger, "postgresql"),
+                                    primary_key=True, autoincrement=True)
     actor: Mapped[str | None] = mapped_column(String(128))
     action: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
     entity_type: Mapped[str | None] = mapped_column(String(64), index=True)

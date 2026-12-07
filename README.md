@@ -180,6 +180,10 @@ All routes live under `/api`. Interactive docs: `/docs`. Most routes take `analy
 | GET | `/api/networks/{id}` | Network detail: accounts, edges, transaction IDs |
 | GET | `/api/accounts/{id}` | Account intelligence: risk, components, factors, evidence |
 | GET | `/api/accounts/{id}/neighbors` | Connected accounts |
+| GET | `/api/accounts/{id}/transactions` | Account transaction history (newest first) + in/out totals |
+| POST | `/api/admin/login` (+ `GET /api/admin/me`) | Optional admin login (env `ADMIN_USERNAME`/`ADMIN_PASSWORD`; dev default `admin`/`admin123`) |
+| POST | `/api/admin/accounts/{id}/hold|release|report-risk`, `/api/admin/transactions/{id}/hold` | Admin-only TRACE-internal hold/report flags (audit-logged; never stops real bank transfers) |
+| GET | `/api/admin/controls` | Current admin control status per account in an analysis |
 | GET | `/api/paths` | Bounded time-ordered transfer paths (≤6 hops) |
 | GET | `/api/alerts` | Ranked alerts |
 | GET | `/api/graph/*` | Neo4j-backed graph queries (`dataset_id`): alerts, networks, neighbours, expand, paths, cycles |

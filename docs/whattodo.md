@@ -22,8 +22,9 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 - [x] Scaffold the Next.js app (`frontend/`) with the design direction: deep navy/black, clean typography, subtle borders, cyan = normal, amber = suspicious, red = high-priority, minimal animation, no generic AI gradients.
 - [x] **Intelligence Overview** screen: transactions analysed, networks detected, high-priority alerts, accounts requiring investigation, network activity charts.
 - [~] **Network Explorer**: done: Cytoscape graph, risk colours, transfer edges, account expansion (Neo4j), path tracing (Neo4j), community colouring, open case. Remaining: time filters (needs per-edge timestamps in `/api/networks/{id}`).
-- [ ] **Account Intelligence**: transaction history, incoming/outgoing volume, behavioural analysis, connected accounts, risk breakdown.
-- [ ] **Investigation Workspace**: transaction paths, evidence timeline, analyst notes, case status, report generation.
+- [x] **Account Intelligence**: `/accounts` (lookup + top alerts) and `/accounts/[accountId]` (risk breakdown, factors, chain/cycle evidence, volume totals, transaction history via `GET /api/accounts/{id}/transactions`). Connected accounts remain in the Explorer's expand/graph views.
+- [x] **Investigation Workspace**: `/investigations` (case list + status filter) and `/investigations/[caseId]` (status/notes editing, network summary, accounts, internal edges, chain/cycle evidence, timeline, report JSON/.md downloads).
+- [x] **Admin login + TRACE-internal controls**: optional (never required to browse); top-right “Admin login” in the header, env-configured user (`ADMIN_USERNAME`/`ADMIN_PASSWORD`, dev default `admin`/`admin123`), HMAC bearer tokens. Admins can hold/release/report-as-risk an account or hold a specific transaction (`/api/admin/*`, `account_controls` table + audit log). These are recorded flags inside TRACE only — TRACE never stops/freezes real bank transfers (analyst-support rule).
 - [ ] **Model Evaluation**: precision, recall, PR-AUC, network recall, algorithm comparison (all values from computed results only).
 
 ---
@@ -72,7 +73,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 
 ## P2 — Engineering quality
 
-- [ ] Automated tests: ingestion validation, graph signals, chain detection, TAMR fusion, API endpoints, `/api/graph/*` (needs a Neo4j fixture), cases lifecycle + report.
+- [~] Automated tests: ingestion validation, graph signals, chain/path detection, behaviour, TAMR fusion/grouping, pipeline, evaluation, generator, AMLSim adapter done (`tests/unit`, 138 passed); admin login/controls + account transactions API tests done (`tests/api`, SQLite). Still open: remaining API endpoints, `/api/graph/*` (needs a Neo4j fixture), cases lifecycle + report.
 - [ ] Automated regression tests for what is currently only manually verified: PostgreSQL persistence (upload/analysis rows land in DB), DB-down in-memory fallback (`/api/health` + upload still works), and restart survival (clear caches → old `analysis_id`/`dataset_id` still resolve from PostgreSQL).
 - [ ] (Optional) In-app database browser page (e.g. `/db` viewer): today the DB is inspected via the Supabase Dashboard Table Editor, psql over the pooler `DATABASE_URL` (`\d`, SQL queries), or a GUI client using the Supabase connection details from `.env`; there is no DB page in the TRACE UI.
 - [ ] CI pipeline (lint + tests + eval smoke).

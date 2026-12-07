@@ -15,6 +15,12 @@ async function parse<T>(r: Response): Promise<T> {
 const get = <T,>(p: string) => fetch(`${API}${p}`, { cache: "no-store" }).then((r) => parse<T>(r));
 const post = <T,>(p: string, body: unknown) =>
   fetch(`${API}${p}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => parse<T>(r));
+const patch = <T,>(p: string, body: unknown) =>
+  fetch(`${API}${p}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => parse<T>(r));
+const authPost = <T,>(p: string, body: unknown, token: string) =>
+  fetch(`${API}${p}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) }).then((r) => parse<T>(r));
+const getAuth = <T,>(p: string, token: string) =>
+  fetch(`${API}${p}`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => parse<T>(r));
 
 export type AnalysisRow = {
   analysis_id: string; dataset_id: string; filename: string | null; status: string;
@@ -48,7 +54,29 @@ export type NetworkDetail = Omit<NetworkSummary, "member_count"> & {
 };
 export type Neighbor = { account: string; risk: number | null; transfers: number; amount: number };
 export type Neighbors = { account: string; out: Neighbor[]; in: Neighbor[] };
-export type CaseRow = { id: string; title: string; status: string };
+export type CaseRow = {
+  id: string; title: string; status: string; analysis_id: string | null; network_id: string | null;
+  notes: string | null; created_by: string | null; created_at: string | null; updated_at: string | null;
+};
+export type CaseReport = {
+  case: CaseRow; generated_at: string; dataset_id: string;
+  network: { network_id: string; size: number; risk: number | null; mean_risk: number | null; p90_risk: number | null; coordination: number | null; internal_volume: number | null };
+  accounts: { account_id: string; risk: number | null; components: Record<string, { score: number | null; weighted: number | null }>; factors: string[]; ev_depth: number | null; in_temporal_cycle: boolean | null; inflow: number | null; outflow: number | null }[];
+  internal_edges: { source: string; target: string; count: number; amount: number }[];
+  evidence: { chains: { accounts: string[]; hops: number; transaction_ids: string[] }[]; cycles: { accounts: string[]; hops: number; transaction_ids: string[] }[] };
+  timeline: { timestamp: string | null; transaction_id: string; source: string; target: string; amount: number }[];
+  timeline_truncated: boolean; caveats: string[];
+};
+export type AccountTransactions = {
+  account_id: string; analysis_id: string; dataset_id: string; count: number;
+  totals: { incoming_count: number; incoming_volume: number; outgoing_count: number; outgoing_volume: number };
+  transactions: { transaction_id: string; source: string; destination: string; amount: number; timestamp: string | null; transaction_type: string; channel: string; direction: string }[];
+};
+export type ControlRow = {
+  id: string; analysis_id: string; account_id: string; transaction_id: string | null;
+  status: string; reason: string | null; updated_by: string | null; created_at: string | null; updated_at: string | null;
+};
+export type AdminLogin = { access_token: string; token_type: string; username: string; admin: boolean };
 
 export type PathHit = {
   hops: number; total_hours: number;
@@ -67,4 +95,26 @@ export const api = {
   openCase: (aid: string, nid: string) => post<CaseRow>("/api/cases", { analysis_id: aid, network_id: nid }),
   paths: (did: string, s: string, t: string, hops = 4) =>
     get<PathsResp>(`/api/graph/paths?dataset_id=${q(did)}&source=${q(s)}&target=${q(t)}&max_hops=${hops}`),
+  account: (aid: string, acct: string) => get<AccountCard>(`/api/accounts/${q(acct)}?analysis_id=${q(aid)}`),
+  alerts: (aid: string, limit = 10) => get<AccountCard[]>(`/api/alerts?analysis_id=${q(aid)}&limit=${limit}`),
+  accountTransactions: (aid: string, acct: string, limit = 50) =>
+    get<AccountTransactions>(`/api/accounts/${q(acct)}/transactions?analysis_id=${q(aid)}&limit=${limit}`),
+  cases: (status?: string) =>
+    get<CaseRow[]>(`/api/cases?limit=100${status ? `&status=${q(status)}` : ""}`),
+  caseDetail: (id: string) => get<CaseRow>(`/api/cases/${q(id)}`),
+  caseReport: (id: string) => get<CaseReport>(`/api/cases/${q(id)}/report`),
+  updateCase: (id: string, body: { status?: string; notes?: string; title?: string }) =>
+    patch<CaseRow>(`/api/cases/${q(id)}`, body),
+  adminLogin: (username: string, password: string) =>
+    post<AdminLogin>("/api/admin/login", { username, password }),
+  adminMe: (token: string) => getAuth<{ username: string; admin: boolean }>("/api/admin/me", token),
+  controls: (aid: string) => get<ControlRow[]>(`/api/admin/controls?analysis_id=${q(aid)}`),
+  holdAccount: (token: string, aid: string, acct: string, reason?: string) =>
+    authPost<ControlRow>(`/api/admin/accounts/${q(acct)}/hold`, { analysis_id: aid, reason: reason || null }, token),
+  releaseAccount: (token: string, aid: string, acct: string, reason?: string) =>
+    authPost<ControlRow>(`/api/admin/accounts/${q(acct)}/release`, { analysis_id: aid, reason: reason || null }, token),
+  reportRisk: (token: string, aid: string, acct: string, reason?: string) =>
+    authPost<ControlRow>(`/api/admin/accounts/${q(acct)}/report-risk`, { analysis_id: aid, reason: reason || null }, token),
+  holdTransaction: (token: string, aid: string, tx: string, reason?: string) =>
+    authPost<ControlRow>(`/api/admin/transactions/${q(tx)}/hold`, { analysis_id: aid, reason: reason || null }, token),
 };

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import "./globals.css";
 import { AnalysisProvider } from "@/components/AnalysisContext";
+import { AdminProvider } from "@/components/AdminContext";
 import Header from "@/components/Header";
 
 export const metadata = { title: "TRACE", description: "Follow the money. Expose the network." };
@@ -10,8 +11,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <AnalysisProvider>
-          <Header />
-          {children}
+          <AdminProvider>
+            <Header />
+            {children}
+          </AdminProvider>
         </AnalysisProvider>
       </body>
     </html>

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# TRACE runner. Usage: ./run.sh [all|setup|data|eval|api|test|db-init|neo4j-up|neo4j-load|neo4j-down]   (default: all)
+# TRACE runner. Usage: ./run.sh [all|setup|data|eval|api|test|unit|db-init|neo4j-up|neo4j-load|neo4j-down]   (default: all)
 #   setup  create .venv and install dependencies
 #   data   generate SYNTHETIC dataset (skipped if it already exists; FORCE=1 to regenerate)
 #   eval   run the four experiments -> experiments/results.json
 #   api    start the API + viewer at http://localhost:${PORT:-8000}
+#   unit   pytest tests/unit (hermetic unit tests; no DB/Neo4j/network needed)
 #   db-init create Supabase PostgreSQL tables (python -m backend.app.core.init_db)
 #   neo4j-up   start local Neo4j (docker compose; Browser http://localhost:7474)
 #   neo4j-load load the synthetic dataset + analysis into Neo4j (extra args pass through)
@@ -92,10 +93,11 @@ case "${1:-all}" in
   eval) evaluate ;;
   api) api ;;
   test) smoke ;;
+  unit) activate; python -m pytest tests/unit -q ;;
   db-init) db_init ;;
   neo4j-up) neo4j_up ;;
   neo4j-down) neo4j_down ;;
   neo4j-load) shift; neo4j_load "$@" ;;
   all) setup; data; evaluate; api ;;
-  *) echo "usage: $0 [all|setup|data|eval|api|test|db-init|neo4j-up|neo4j-load|neo4j-down]"; exit 1 ;;
+  *) echo "usage: $0 [all|setup|data|eval|api|test|unit|db-init|neo4j-up|neo4j-load|neo4j-down]"; exit 1 ;;
 esac

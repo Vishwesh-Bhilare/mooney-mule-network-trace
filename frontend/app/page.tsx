@@ -7,7 +7,7 @@ import { API, api, msg, type Overview } from "@/lib/api";
 import { inr, riskColor } from "@/lib/risk";
 
 const TICK = { fill: "#7d8ca8", fontSize: 11 };
-const TIP = { contentStyle: { background: "#0d1628", border: "1px solid #1c2a44", color: "#d7e0f0" }, cursor: { fill: "rgba(255,255,255,0.04)" } };
+const TIP = { contentStyle: { background: "#ffffff", border: "1px solid #dfe5ee", color: "#16233d" }, cursor: { fill: "rgba(15,23,42,0.05)" } };
 const n0 = (v: number) => v.toLocaleString("en-IN");
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "red" | "amber" }) {
@@ -77,11 +77,11 @@ export default function OverviewPage() {
           <div className="chart">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={hist}>
-                <CartesianGrid stroke="#1c2a44" vertical={false} />
-                <XAxis dataKey="range" tick={TICK} stroke="#1c2a44" tickLine={false} />
-                <YAxis tick={TICK} stroke="#1c2a44" tickLine={false} />
+                <CartesianGrid stroke="#dfe5ee" vertical={false} />
+                <XAxis dataKey="range" tick={TICK} stroke="#dfe5ee" tickLine={false} />
+                <YAxis tick={TICK} stroke="#dfe5ee" tickLine={false} />
                 <Tooltip {...TIP} />
-                <Bar dataKey="low" stackId="a" fill="#22d3ee" name="normal" />
+                <Bar dataKey="low" stackId="a" fill="#0891b2" name="normal" />
                 <Bar dataKey="review" stackId="a" fill="#f5a524" name="review" />
                 <Bar dataKey="high" stackId="a" fill="#ef4444" name="high priority" />
               </BarChart>
@@ -93,11 +93,11 @@ export default function OverviewPage() {
           <div className="chart">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data.daily_activity}>
-                <CartesianGrid stroke="#1c2a44" vertical={false} />
-                <XAxis dataKey="date" tick={TICK} stroke="#1c2a44" tickLine={false} tickFormatter={(d: string) => d.slice(5)} />
-                <YAxis tick={TICK} stroke="#1c2a44" tickLine={false} />
+                <CartesianGrid stroke="#dfe5ee" vertical={false} />
+                <XAxis dataKey="date" tick={TICK} stroke="#dfe5ee" tickLine={false} tickFormatter={(d: string) => d.slice(5)} />
+                <YAxis tick={TICK} stroke="#dfe5ee" tickLine={false} />
                 <Tooltip {...TIP} />
-                <Line type="monotone" dataKey="transactions" stroke="#22d3ee" dot={false} strokeWidth={2} />
+                <Line type="monotone" dataKey="transactions" stroke="#0891b2" dot={false} strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>

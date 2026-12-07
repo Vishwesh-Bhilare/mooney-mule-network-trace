@@ -4,15 +4,16 @@ import type { Core } from "cytoscape";
 import { commColor } from "@/lib/risk";
 
 export type GNode = { id: string; label: string; risk: number; rcolor: string; comm: number | null; size: number; ext: boolean };
-export type GEdge = { id: string; source: string; target: string; count: number; amount: number; w: number };
+export type GEdge = { id: string; source: string; target: string; count: number; amount: number; w: number; flow?: boolean };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const STYLE: any[] = [
-  { selector: "node", style: { "background-color": "data(color)", label: "data(label)", color: "#d7e0f0", "font-size": 9, width: "data(size)", height: "data(size)" } },
-  { selector: "node.ext", style: { "border-style": "dashed", "border-width": 2, "border-color": "#7d8ca8", opacity: 0.85 } },
-  { selector: "node.sel", style: { "border-style": "solid", "border-width": 3, "border-color": "#ffffff" } },
-  { selector: "edge", style: { "curve-style": "bezier", "target-arrow-shape": "triangle", "line-color": "#22d3ee66", "target-arrow-color": "#22d3ee", width: "data(w)", opacity: 0.8 } },
-  { selector: "edge.hl", style: { "line-color": "#ef4444", "target-arrow-color": "#ef4444", width: 4, opacity: 1 } },
+  { selector: "node", style: { shape: "hexagon", "background-color": "data(color)", label: "data(label)", color: "#ffffff", "font-size": 9, "font-weight": "bold", width: "data(size)", height: "data(size)", "border-width": 2, "border-color": "#ffffff" } },
+  { selector: "node.ext", style: { "border-style": "dashed", "border-width": 2, "border-color": "#94a3b8", opacity: 0.9 } },
+  { selector: "node.sel", style: { "border-style": "solid", "border-width": 3.5, "border-color": "#2563eb" } },
+  { selector: "edge", style: { "curve-style": "bezier", "target-arrow-shape": "triangle", "line-color": "#b6c0d1", "target-arrow-color": "#b6c0d1", width: "data(w)", opacity: 0.9 } },
+  { selector: "edge.flow", style: { "line-color": "#d92d20", "target-arrow-color": "#d92d20", opacity: 0.95 } },
+  { selector: "edge.hl", style: { "line-color": "#b91c1c", "target-arrow-color": "#b91c1c", width: 5, opacity: 1 } },
 ];
 
 type Props = {
@@ -34,7 +35,7 @@ export default function GraphView({ nodes, edges, resetKey, selected, onSelect, 
   });
 
   const paint = (cy: Core) => {
-    cy.nodes().forEach((n) => n.data("color", modeRef.current === "community" ? commColor(n.data("comm")) : n.data("rcolor")));
+    cy.nodes().forEach((n) => { n.data("color", modeRef.current === "community" ? commColor(n.data("comm")) : n.data("rcolor")); });
     cy.edges().removeClass("hl");
     hlRef.current.forEach((id) => cy.getElementById(id).addClass("hl"));
   };
@@ -66,7 +67,7 @@ export default function GraphView({ nodes, edges, resetKey, selected, onSelect, 
       }
       for (const e of edges) {
         if (cy.getElementById(e.id).empty()) {
-          cy.add({ group: "edges", data: { ...e } });
+          cy.add({ group: "edges", data: { ...e }, classes: e.flow ? "flow" : "" });
           added++;
         }
       }
