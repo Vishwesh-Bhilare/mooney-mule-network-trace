@@ -158,6 +158,17 @@ input,textarea{background:#fff;color:var(--text);border:1px solid #ccd4cf;border
 .mcell{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .mbar2{display:inline-block;width:64px;height:6px;background:#e8ecea;border-radius:3px;overflow:hidden}
 .mbar2>i{display:block;height:100%;background:#8fb5b3}
+/* ---- fund-flow simulator ---- */
+.sim-layout{display:grid;grid-template-columns:340px 1fr;gap:16px;margin-top:16px;align-items:start}
+@media(max-width:900px){.sim-layout{grid-template-columns:1fr}}
+.sim-mode{text-align:left}
+.sim-mode span{display:block}
+input[type=range].sim-range{width:100%;accent-color:var(--primary);margin:10px 0 4px;padding:0;border:0;background:none}
+.sim-gauge{position:relative;height:12px;border-radius:6px;margin-top:16px;background:linear-gradient(90deg,#0f766e 0 50%,#d97706 50% 70%,#b02a2e 70% 100%);opacity:.85}
+.sim-gauge>i{position:absolute;top:-5px;width:4px;height:22px;margin-left:-2px;border-radius:2px;background:#22303e;box-shadow:0 0 0 2px #fff}
+.sim-edge-hot{stroke-dasharray:10 7;animation:simdash .7s linear infinite}
+@keyframes simdash{to{stroke-dashoffset:-17}}
+
 td.best{font-weight:700;color:var(--primary)}
 td.best .mbar2>i{background:var(--primary)}
 tr.abl td:first-child{padding-left:22px;color:var(--mute)}

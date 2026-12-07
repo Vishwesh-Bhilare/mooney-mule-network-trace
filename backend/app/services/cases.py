@@ -140,6 +140,11 @@ def build_report(db: Session, case_id: str) -> dict:
         e["count"] += 1
         e["amount"] += float(t.amount)
     edges = sorted(agg.values(), key=lambda e: -e["amount"])
+    # Internal-transfer range for the summary sentence (the evidence timeline
+    # alone can span a narrower window than the transfers themselves).
+    stamps = [t.timestamp for t in internal if t.timestamp is not None]
+    first_tx = _iso(min(stamps)) if stamps else None
+    last_tx = _iso(max(stamps)) if stamps else None
 
     groups: dict = defaultdict(set)
     for e in ev:
@@ -163,7 +168,8 @@ def build_report(db: Session, case_id: str) -> dict:
         "case": _case(db, c), "generated_at": datetime.now(timezone.utc).isoformat(), "dataset_id": ds,
         "network": {"network_id": net.network_id, "size": net.size, "risk": _r(net.risk), "mean_risk": _r(net.mean_risk),
                     "p90_risk": _r(net.p90_risk), "coordination": _r(net.coordination),
-                    "internal_volume": _r(net.internal_volume)},
+                    "internal_volume": _r(net.internal_volume),
+                    "first_tx": first_tx, "last_tx": last_tx},
         "accounts": accounts, "internal_edges": edges,
         "evidence": {"chains": pack("chain"), "cycles": pack("cycle")},
         "timeline": timeline, "timeline_truncated": len(timeline) >= TIMELINE_CAP, "caveats": CAVEATS}

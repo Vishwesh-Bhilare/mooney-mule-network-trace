@@ -28,10 +28,12 @@ from backend.app.api.overview import router as overview_router
 from backend.app.api.admin import router as admin_router
 from backend.app.api.accounts import router as accounts_router
 from backend.app.api.evaluation import router as evaluation_router
+from backend.app.api.simulation import router as simulation_router
 from backend.app.services import persistence
 from intelligence.ingestion.loader import ValidationError, normalise
 from intelligence.pipeline import run as run_pipeline
 from intelligence.risk.tamr import W as TAMR_WEIGHTS
+from intelligence.route_tracking import track_route
 from intelligence.temporal.paths import find_paths
 
 logger = logging.getLogger(__name__)
@@ -46,6 +48,7 @@ app.include_router(overview_router)
 app.include_router(admin_router)
 app.include_router(accounts_router)
 app.include_router(evaluation_router)
+app.include_router(simulation_router)
 app.add_middleware(CORSMiddleware, allow_methods=["*"], allow_headers=["*"],
                    allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if o.strip()])
 
@@ -224,6 +227,69 @@ def neighbors(acct: str, analysis_id: str):
 def paths(analysis_id: str, source: str, target: str, max_hops: int = 5):
     tx = _analysis(analysis_id)["tx"]
     return {"note": "Observed time-ordered transfer sequences, not fund attribution.", "paths": find_paths(tx, source, target, max_hops=min(max_hops, 6))}
+
+
+@app.get("/api/route/graph")
+def route_graph(analysis_id: str, network_id: str | None = None, limit: int = 120):
+    """Selectable account graph for the route tracker.
+
+    With `network_id`: that detected network's accounts and internal transfers.
+    Without: the highest-risk accounts (up to `limit`) and transfers among them.
+    Every node is a bank account; edges are observed transfers in this analysis.
+    """
+    res = _analysis(analysis_id)["res"]
+    tx = _analysis(analysis_id)["tx"]
+    scores = res["scores"]
+    if network_id:
+        net = next((n for n in res.get("networks", []) if n["network_id"] == network_id), None)
+        if not net:
+            raise HTTPException(404, "unknown network")
+        ids = list(net["members"])
+        truncated = False
+    else:
+        ids = list(scores["R"].sort_values(ascending=False).head(max(1, min(limit, 300))).index)
+        truncated = len(scores) > len(ids)
+    idset = set(ids)
+    sub = tx[tx.source_account.isin(idset) & tx.destination_account.isin(idset)]
+    edges = (sub.groupby(["source_account", "destination_account"])
+             .agg(count=("amount", "size"), amount=("amount", "sum")).reset_index())
+
+    def _num(v):
+        return None if v is None or (isinstance(v, float) and pd.isna(v)) else round(float(v), 1)
+
+    nodes = []
+    for a in ids:
+        if a not in scores.index:
+            continue
+        r = scores.loc[a]
+        nodes.append({"account_id": a, "risk": _num(r.get("R")) or 0.0,
+                      "components": {k: _num(r.get(k)) for k in ("Sg", "Sb", "St", "Sf")},
+                      "community": (int(r["community"]) if pd.notna(r.get("community")) else None)})
+    return {"analysis_id": analysis_id, "network_id": network_id, "truncated": truncated,
+            "total_accounts": int(len(scores)), "nodes": nodes,
+            "edges": [{"source": r.source_account, "target": r.destination_account,
+                       "count": int(r.count), "amount": float(r.amount)} for r in edges.itertuples()]}
+
+
+class RouteTrackRequest(BaseModel):
+    analysis_id: str
+    path: list[str] | None = None
+    source: str | None = None
+    destination: str | None = None
+
+
+@app.post("/api/route/track")
+def route_track(req: RouteTrackRequest):
+    """Track a selected route (explicit account path, or source -> destination)
+    through an analysis: hops, per-account TAMR, upstream/downstream expansion
+    and a money-mule route prediction. See intelligence/route_tracking.py."""
+    a = _analysis(req.analysis_id)
+    try:
+        out = track_route(a["tx"], a["res"]["scores"], path=req.path,
+                          source=req.source, destination=req.destination)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    return {"analysis_id": req.analysis_id, **out}
 
 
 @app.get("/api/alerts")

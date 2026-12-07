@@ -1,0 +1,500 @@
+{
+ "data": "SYNTHETIC (generated fresh per seed; not real bank data)",
+ "seeds": [
+  11,
+  42,
+  101,
+  2026
+ ],
+ "per_seed": {
+  "11": {
+   "n_accounts": 2000,
+   "n_planted_mules": 57,
+   "pipeline_seconds": 2.07,
+   "account_level": {
+    "E1 rule-based baseline": {
+     "pr_auc": 0.1442347473160513,
+     "precision@budget": 0.3,
+     "recall@budget": 0.3157894736842105,
+     "f1@budget": 0.3076923076923077,
+     "fpr@budget": 0.02161605764282038,
+     "flagged": 60,
+     "tp": 18,
+     "fp": 42
+    },
+    "E2 behavioural ML (Isolation Forest, Sb)": {
+     "pr_auc": 0.18016289398439655,
+     "precision@budget": 0.0,
+     "recall@budget": 0.0,
+     "f1@budget": 0.0,
+     "fpr@budget": 0.03088008234688626,
+     "flagged": 60,
+     "tp": 0,
+     "fp": 60
+    },
+    "E3 graph intelligence (Sg)": {
+     "pr_auc": 0.8590409300362148,
+     "precision@budget": 0.8,
+     "recall@budget": 0.8421052631578947,
+     "f1@budget": 0.8205128205128205,
+     "fpr@budget": 0.006176016469377252,
+     "flagged": 60,
+     "tp": 48,
+     "fp": 12
+    },
+    "E4 TRACE hybrid (TAMR)": {
+     "pr_auc": 0.9902477978324394,
+     "precision@budget": 0.9333333333333333,
+     "recall@budget": 0.9824561403508771,
+     "f1@budget": 0.9572649572649572,
+     "fpr@budget": 0.002058672156459084,
+     "flagged": 60,
+     "tp": 56,
+     "fp": 4
+    },
+    "ablation: temporal pass-through only (St)": {
+     "pr_auc": 0.8358570983605443,
+     "precision@budget": 0.7833333333333333,
+     "recall@budget": 0.8245614035087719,
+     "f1@budget": 0.8034188034188033,
+     "fpr@budget": 0.0066906845084920225,
+     "flagged": 60,
+     "tp": 47,
+     "fp": 13
+    },
+    "ablation: chain only (Sf)": {
+     "pr_auc": 0.7142695708675876,
+     "precision@budget": 0.7166666666666667,
+     "recall@budget": 0.7543859649122807,
+     "f1@budget": 0.735042735042735,
+     "fpr@budget": 0.008749356664951106,
+     "flagged": 60,
+     "tp": 43,
+     "fp": 17
+    }
+   },
+   "network_level": {
+    "network_recall@50%coverage": 1.0,
+    "mean_best_jaccard": 0.7306666666666667,
+    "n_networks": 6,
+    "mean_network_purity": 0.7305555555555555,
+    "per_ring": {
+     "R1-layering": {
+      "best_jaccard": 0.667,
+      "coverage": 1.0,
+      "network": "NET003"
+     },
+     "R2-layering": {
+      "best_jaccard": 0.667,
+      "coverage": 1.0,
+      "network": "NET004"
+     },
+     "R3-layering": {
+      "best_jaccard": 0.667,
+      "coverage": 1.0,
+      "network": "NET005"
+     },
+     "R4-layering": {
+      "best_jaccard": 0.75,
+      "coverage": 1.0,
+      "network": "NET006"
+     },
+     "R5-cycle": {
+      "best_jaccard": 0.833,
+      "coverage": 1.0,
+      "network": "NET001"
+     },
+     "R6-cycle": {
+      "best_jaccard": 0.8,
+      "coverage": 1.0,
+      "network": "NET002"
+     }
+    }
+   }
+  },
+  "42": {
+   "n_accounts": 2000,
+   "n_planted_mules": 58,
+   "pipeline_seconds": 1.93,
+   "account_level": {
+    "E1 rule-based baseline": {
+     "pr_auc": 0.052752502780867634,
+     "precision@budget": 0.11666666666666667,
+     "recall@budget": 0.1206896551724138,
+     "f1@budget": 0.11864406779661019,
+     "fpr@budget": 0.02729145211122554,
+     "flagged": 60,
+     "tp": 7,
+     "fp": 53
+    },
+    "E2 behavioural ML (Isolation Forest, Sb)": {
+     "pr_auc": 0.155128695938141,
+     "precision@budget": 0.0,
+     "recall@budget": 0.0,
+     "f1@budget": 0.0,
+     "fpr@budget": 0.030895983522142123,
+     "flagged": 60,
+     "tp": 0,
+     "fp": 60
+    },
+    "E3 graph intelligence (Sg)": {
+     "pr_auc": 0.8699648749219402,
+     "precision@budget": 0.8166666666666667,
+     "recall@budget": 0.8448275862068966,
+     "f1@budget": 0.8305084745762712,
+     "fpr@budget": 0.005664263645726055,
+     "flagged": 60,
+     "tp": 49,
+     "fp": 11
+    },
+    "E4 TRACE hybrid (TAMR)": {
+     "pr_auc": 0.9771477147701588,
+     "precision@budget": 0.9333333333333333,
+     "recall@budget": 0.9655172413793104,
+     "f1@budget": 0.9491525423728815,
+     "fpr@budget": 0.0020597322348094747,
+     "flagged": 60,
+     "tp": 56,
+     "fp": 4
+    },
+    "ablation: temporal pass-through only (St)": {
+     "pr_auc": 0.8211242850071665,
+     "precision@budget": 0.7666666666666667,
+     "recall@budget": 0.7931034482758621,
+     "f1@budget": 0.7796610169491527,
+     "fpr@budget": 0.007209062821833162,
+     "flagged": 60,
+     "tp": 46,
+     "fp": 14
+    },
+    "ablation: chain only (Sf)": {
+     "pr_auc": 0.7407030193295289,
+     "precision@budget": 0.7,
+     "recall@budget": 0.7241379310344828,
+     "f1@budget": 0.711864406779661,
+     "fpr@budget": 0.009268795056642637,
+     "flagged": 60,
+     "tp": 42,
+     "fp": 18
+    }
+   },
+   "network_level": {
+    "network_recall@50%coverage": 1.0,
+    "mean_best_jaccard": 0.75,
+    "n_networks": 6,
+    "mean_network_purity": 0.75,
+    "per_ring": {
+     "R1-layering": {
+      "best_jaccard": 0.75,
+      "coverage": 1.0,
+      "network": "NET005"
+     },
+     "R2-layering": {
+      "best_jaccard": 0.667,
+      "coverage": 1.0,
+      "network": "NET003"
+     },
+     "R3-layering": {
+      "best_jaccard": 0.75,
+      "coverage": 1.0,
+      "network": "NET006"
+     },
+     "R4-layering": {
+      "best_jaccard": 0.667,
+      "coverage": 1.0,
+      "network": "NET004"
+     },
+     "R5-cycle": {
+      "best_jaccard": 0.833,
+      "coverage": 1.0,
+      "network": "NET002"
+     },
+     "R6-cycle": {
+      "best_jaccard": 0.833,
+      "coverage": 1.0,
+      "network": "NET001"
+     }
+    }
+   }
+  },
+  "101": {
+   "n_accounts": 2000,
+   "n_planted_mules": 56,
+   "pipeline_seconds": 1.88,
+   "account_level": {
+    "E1 rule-based baseline": {
+     "pr_auc": 0.1316894409937888,
+     "precision@budget": 0.2833333333333333,
+     "recall@budget": 0.30357142857142855,
+     "f1@budget": 0.29310344827586204,
+     "fpr@budget": 0.022119341563786008,
+     "flagged": 60,
+     "tp": 17,
+     "fp": 43
+    },
+    "E2 behavioural ML (Isolation Forest, Sb)": {
+     "pr_auc": 0.1695995387405639,
+     "precision@budget": 0.0,
+     "recall@budget": 0.0,
+     "f1@budget": 0.0,
+     "fpr@budget": 0.030864197530864196,
+     "flagged": 60,
+     "tp": 0,
+     "fp": 60
+    },
+    "E3 graph intelligence (Sg)": {
+     "pr_auc": 0.8783789671513468,
+     "precision@budget": 0.85,
+     "recall@budget": 0.9107142857142857,
+     "f1@budget": 0.8793103448275861,
+     "fpr@budget": 0.004629629629629629,
+     "flagged": 60,
+     "tp": 51,
+     "fp": 9
+    },
+    "E4 TRACE hybrid (TAMR)": {
+     "pr_auc": 0.9707353552564796,
+     "precision@budget": 0.9333333333333333,
+     "recall@budget": 1.0,
+     "f1@budget": 0.9655172413793104,
+     "fpr@budget": 0.00205761316872428,
+     "flagged": 60,
+     "tp": 56,
+     "fp": 4
+    },
+    "ablation: temporal pass-through only (St)": {
+     "pr_auc": 0.8488930471147703,
+     "precision@budget": 0.7833333333333333,
+     "recall@budget": 0.8392857142857143,
+     "f1@budget": 0.8103448275862069,
+     "fpr@budget": 0.006687242798353909,
+     "flagged": 60,
+     "tp": 47,
+     "fp": 13
+    },
+    "ablation: chain only (Sf)": {
+     "pr_auc": 0.7398981227106226,
+     "precision@budget": 0.7666666666666667,
+     "recall@budget": 0.8214285714285714,
+     "f1@budget": 0.793103448275862,
+     "fpr@budget": 0.00720164609053498,
+     "flagged": 60,
+     "tp": 46,
+     "fp": 14
+    }
+   },
+   "network_level": {
+    "network_recall@50%coverage": 1.0,
+    "mean_best_jaccard": 0.6138333333333333,
+    "n_networks": 5,
+    "mean_network_purity": 0.7366666666666666,
+    "per_ring": {
+     "R1-layering": {
+      "best_jaccard": 0.333,
+      "coverage": 1.0,
+      "network": "NET003"
+     },
+     "R2-layering": {
+      "best_jaccard": 0.333,
+      "coverage": 1.0,
+      "network": "NET003"
+     },
+     "R3-layering": {
+      "best_jaccard": 0.667,
+      "coverage": 1.0,
+      "network": "NET004"
+     },
+     "R4-layering": {
+      "best_jaccard": 0.75,
+      "coverage": 1.0,
+      "network": "NET005"
+     },
+     "R5-cycle": {
+      "best_jaccard": 0.8,
+      "coverage": 1.0,
+      "network": "NET002"
+     },
+     "R6-cycle": {
+      "best_jaccard": 0.8,
+      "coverage": 1.0,
+      "network": "NET001"
+     }
+    }
+   }
+  },
+  "2026": {
+   "n_accounts": 2000,
+   "n_planted_mules": 57,
+   "pipeline_seconds": 1.95,
+   "account_level": {
+    "E1 rule-based baseline": {
+     "pr_auc": 0.14483347713546157,
+     "precision@budget": 0.3333333333333333,
+     "recall@budget": 0.3508771929824561,
+     "f1@budget": 0.3418803418803419,
+     "fpr@budget": 0.020586721564590838,
+     "flagged": 60,
+     "tp": 20,
+     "fp": 40
+    },
+    "E2 behavioural ML (Isolation Forest, Sb)": {
+     "pr_auc": 0.15689905475953228,
+     "precision@budget": 0.0,
+     "recall@budget": 0.0,
+     "f1@budget": 0.0,
+     "fpr@budget": 0.03088008234688626,
+     "flagged": 60,
+     "tp": 0,
+     "fp": 60
+    },
+    "E3 graph intelligence (Sg)": {
+     "pr_auc": 0.8287399323172665,
+     "precision@budget": 0.7666666666666667,
+     "recall@budget": 0.8070175438596491,
+     "f1@budget": 0.7863247863247863,
+     "fpr@budget": 0.007205352547606794,
+     "flagged": 60,
+     "tp": 46,
+     "fp": 14
+    },
+    "E4 TRACE hybrid (TAMR)": {
+     "pr_auc": 0.9915120923669061,
+     "precision@budget": 0.9333333333333333,
+     "recall@budget": 0.9824561403508771,
+     "f1@budget": 0.9572649572649572,
+     "fpr@budget": 0.002058672156459084,
+     "flagged": 60,
+     "tp": 56,
+     "fp": 4
+    },
+    "ablation: temporal pass-through only (St)": {
+     "pr_auc": 0.8312251665267236,
+     "precision@budget": 0.7666666666666667,
+     "recall@budget": 0.8070175438596491,
+     "f1@budget": 0.7863247863247863,
+     "fpr@budget": 0.007205352547606794,
+     "flagged": 60,
+     "tp": 46,
+     "fp": 14
+    },
+    "ablation: chain only (Sf)": {
+     "pr_auc": 0.7244066047471619,
+     "precision@budget": 0.7333333333333333,
+     "recall@budget": 0.7719298245614035,
+     "f1@budget": 0.7521367521367521,
+     "fpr@budget": 0.008234688625836336,
+     "flagged": 60,
+     "tp": 44,
+     "fp": 16
+    }
+   },
+   "network_level": {
+    "network_recall@50%coverage": 1.0,
+    "mean_best_jaccard": 0.7416666666666667,
+    "n_networks": 6,
+    "mean_network_purity": 0.7416666666666667,
+    "per_ring": {
+     "R1-layering": {
+      "best_jaccard": 0.8,
+      "coverage": 1.0,
+      "network": "NET005"
+     },
+     "R2-layering": {
+      "best_jaccard": 0.667,
+      "coverage": 1.0,
+      "network": "NET004"
+     },
+     "R3-layering": {
+      "best_jaccard": 0.75,
+      "coverage": 1.0,
+      "network": "NET006"
+     },
+     "R4-layering": {
+      "best_jaccard": 0.6,
+      "coverage": 1.0,
+      "network": "NET003"
+     },
+     "R5-cycle": {
+      "best_jaccard": 0.8,
+      "coverage": 1.0,
+      "network": "NET002"
+     },
+     "R6-cycle": {
+      "best_jaccard": 0.833,
+      "coverage": 1.0,
+      "network": "NET001"
+     }
+    }
+   }
+  }
+ },
+ "summary_mean_std": {
+  "account_level": {
+   "E4 TRACE hybrid (TAMR) :: pr_auc": {
+    "mean": 0.9824,
+    "std": 0.0088,
+    "min": 0.9707,
+    "max": 0.9915,
+    "n": 4
+   },
+   "E4 TRACE hybrid (TAMR) :: precision@budget": {
+    "mean": 0.9333,
+    "std": 0.0,
+    "min": 0.9333,
+    "max": 0.9333,
+    "n": 4
+   },
+   "E4 TRACE hybrid (TAMR) :: f1@budget": {
+    "mean": 0.9573,
+    "std": 0.0058,
+    "min": 0.9492,
+    "max": 0.9655,
+    "n": 4
+   },
+   "ablation: temporal pass-through only (St) :: pr_auc": {
+    "mean": 0.8343,
+    "std": 0.01,
+    "min": 0.8211,
+    "max": 0.8489,
+    "n": 4
+   },
+   "ablation: chain only (Sf) :: pr_auc": {
+    "mean": 0.7298,
+    "std": 0.0111,
+    "min": 0.7143,
+    "max": 0.7407,
+    "n": 4
+   }
+  },
+  "network_level": {
+   "network_recall@50%coverage": {
+    "mean": 1.0,
+    "std": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "n": 4
+   },
+   "mean_best_jaccard": {
+    "mean": 0.709,
+    "std": 0.0554,
+    "min": 0.6138,
+    "max": 0.75,
+    "n": 4
+   },
+   "mean_network_purity": {
+    "mean": 0.7397,
+    "std": 0.0071,
+    "min": 0.7306,
+    "max": 0.75,
+    "n": 4
+   },
+   "n_networks": {
+    "mean": 5.75,
+    "std": 0.433,
+    "min": 5.0,
+    "max": 6.0,
+    "n": 4
+   }
+  }
+ }
+}

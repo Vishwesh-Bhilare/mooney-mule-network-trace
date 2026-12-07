@@ -100,6 +100,16 @@ class TestPassthrough:
         pt = passthrough_features(tx)
         assert "M" not in pt.index and "N" not in pt.index
 
+    def test_one_outgoing_transfer_cannot_forward_many_incoming(self, make_tx):
+        # Regression (double counting): ten incoming 1000s followed by a single
+        # outgoing 1000. The naive window sum counted all ten as forwarded
+        # (fwd_frac 1.0); FIFO allocation forwards only the first.
+        rows = [(f"I{i}", "S", "M", 1000, BASE + i * 30 * MIN) for i in range(10)]
+        rows.append(("O0", "M", "T", 1000, BASE + 6 * H))
+        pt = passthrough_features(make_tx(rows))
+        assert pt.loc["M", "fwd_n"] == 1
+        assert pt.loc["M", "fwd_frac"] == pytest.approx(0.1)
+
     def test_window_parameter(self, make_tx):
         tx = make_tx([("T0", "S", "M", 1000, BASE),
                       ("T1", "M", "T", 900, BASE + 6 * H)])

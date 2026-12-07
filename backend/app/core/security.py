@@ -6,8 +6,9 @@ HMAC-signed bearer tokens with an 8-hour expiry. This gates TRACE-internal
 analyst/admin actions only (hold/report flags in the database) — it is not
 a banking credential and never touches real accounts or transfers.
 
-For local development when the env vars are unset, the defaults are
-admin / admin123; set ADMIN_PASSWORD (and ADMIN_SECRET) in production.
+There is NO default password: when ADMIN_PASSWORD is unset, admin login is
+disabled (check_credentials always fails and no token verifies). Set
+ADMIN_PASSWORD (and ADMIN_SECRET) in .env / the environment to enable it.
 """
 from __future__ import annotations
 
@@ -24,20 +25,26 @@ TOKEN_TTL_S = 8 * 3600
 
 
 def admin_username() -> str:
-    return os.getenv("ADMIN_USERNAME", "admin")
+    return os.getenv("ADMIN_USERNAME", "admin123")
 
 
 def _admin_password() -> str:
-    return os.getenv("ADMIN_PASSWORD", "admin123")
+    return os.getenv("ADMIN_PASSWORD", "")
 
 
-def _secret() -> str:
-    return os.getenv("ADMIN_SECRET") or _admin_password()
+def _secret() -> str | None:
+    """Signing secret, or None when neither ADMIN_SECRET nor ADMIN_PASSWORD is
+    configured — in which case no token may verify (an empty/known key would
+    let anyone forge one)."""
+    return os.getenv("ADMIN_SECRET") or _admin_password() or None
 
 
 def check_credentials(username: str, password: str) -> bool:
+    configured = _admin_password()
+    if not configured:
+        return False
     return (hmac.compare_digest(username or "", admin_username())
-            and hmac.compare_digest(password or "", _admin_password()))
+            and hmac.compare_digest(password or "", configured))
 
 
 def _b64(raw: bytes) -> str:
@@ -52,15 +59,18 @@ def issue_token(username: str) -> str:
     payload = _b64(json.dumps(
         {"sub": username, "exp": int(time.time()) + TOKEN_TTL_S},
         separators=(",", ":")).encode())
-    sig = hmac.new(_secret().encode(), payload.encode(), hashlib.sha256).hexdigest()
+    sig = hmac.new((_secret() or "").encode(), payload.encode(), hashlib.sha256).hexdigest()
     return f"{payload}.{sig}"
 
 
 def verify_token(token: str) -> str | None:
     """Return the token's username if the signature is valid and unexpired, else None."""
+    secret = _secret()
+    if not secret:
+        return None
     try:
         payload, sig = token.split(".", 1)
-        expected = hmac.new(_secret().encode(), payload.encode(), hashlib.sha256).hexdigest()
+        expected = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(sig, expected):
             return None
         data = json.loads(_unb64(payload))

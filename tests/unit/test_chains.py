@@ -111,17 +111,15 @@ class TestCycles:
         # first recorded cycle traversal is the opening loop, in order
         assert ev_cycle["A"] == ["T0", "T1", "T2", "T3"]
 
-    @pytest.mark.xfail(
-        reason="Known limitation: the walk-back cycle check requires hops>=3 "
-               "before the start account reappears, so a tight 3-account loop "
-               "A->B->C->A is never flagged (chains.py cycle check). "
-               "4+ account loops (as planted by the generator) work.")
     def test_three_account_loop_is_flagged_as_cycle(self, make_tx):
         seq = [("A", "B"), ("B", "C"), ("C", "A"), ("A", "B"), ("B", "C")]
         tx = make_tx([(f"T{i}", s, d, 50000 - 100 * i, BASE + i * H)
                       for i, (s, d) in enumerate(seq)])
-        _, _, cycle_edges = find_chains(tx)
-        assert cycle_edges
+        depth, pred, cycle_edges = find_chains(tx)
+        assert cycle_edges  # the closing hops are cycle edges
+        _, _, ev_cycle = chain_evidence(tx, depth, pred, cycle_edges)
+        assert set(ev_cycle) == {"A", "B", "C"}
+        assert ev_cycle["A"] == ["T0", "T1", "T2"]
 
 
 class TestEvidence:

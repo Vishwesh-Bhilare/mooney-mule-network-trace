@@ -14,7 +14,7 @@
   "min_amount": 2000
  },
  "pt_window_s": 43200,
- "pipeline_seconds": 1.62,
+ "pipeline_seconds": 1.61,
  "account_level": {
   "E1 rule-based baseline": {
    "pr_auc": 0.08508324001493095,
@@ -47,7 +47,7 @@
    "fp": 12
   },
   "E4 TRACE hybrid (TAMR)": {
-   "pr_auc": 0.9716915467658578,
+   "pr_auc": 0.9672586947153403,
    "precision@budget": 0.9333333333333333,
    "recall@budget": 0.9824561403508771,
    "f1@budget": 0.9572649572649572,
@@ -57,14 +57,14 @@
    "fp": 4
   },
   "ablation: temporal pass-through only (St)": {
-   "pr_auc": 0.8298166122620471,
-   "precision@budget": 0.7666666666666667,
-   "recall@budget": 0.8070175438596491,
-   "f1@budget": 0.7863247863247863,
-   "fpr@budget": 0.007205352547606794,
+   "pr_auc": 0.7982265350561265,
+   "precision@budget": 0.7166666666666667,
+   "recall@budget": 0.7543859649122807,
+   "f1@budget": 0.735042735042735,
+   "fpr@budget": 0.008749356664951106,
    "flagged": 60,
-   "tp": 46,
-   "fp": 14
+   "tp": 43,
+   "fp": 17
   },
   "ablation: chain only (Sf)": {
    "pr_auc": 0.7313686300636176,
@@ -86,7 +86,7 @@
    "R1-layering": {
     "best_jaccard": 0.667,
     "coverage": 1.0,
-    "network": "NET005"
+    "network": "NET004"
    },
    "R2-layering": {
     "best_jaccard": 0.75,
@@ -101,7 +101,7 @@
    "R4-layering": {
     "best_jaccard": 0.706,
     "coverage": 1.0,
-    "network": "NET004"
+    "network": "NET005"
    },
    "R5-cycle": {
     "best_jaccard": 0.8,

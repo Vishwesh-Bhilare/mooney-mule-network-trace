@@ -45,10 +45,16 @@ def find_chains(tx: pd.DataFrame, window_s: float = 6 * 3600, min_ratio: float =
             if best >= 0:
                 depth[i] = min(max_depth, depth[best] + 1)
                 pred[i] = best
-                # cycle check: walk back along best-predecessor chain
+                # cycle check: walk back along best-predecessor chain. If an
+                # earlier hop started at v (this hop's destination), the
+                # sequence v -> ... -> u -> v is a loop. hops counts edges
+                # before the current one, so hops >= 2 means a loop of >= 3
+                # edges (a 3-account cycle A->B->C->A is caught here; the
+                # 2-edge back-and-forth A->B->A never reaches this walk
+                # because src == v predecessors are skipped above).
                 k, hops = best, 1
                 while k >= 0 and hops <= max_depth:
-                    if src[k] == v and hops >= 3:
+                    if src[k] == v and hops >= 2:
                         cycle_edges.append(i)
                         break
                     k = pred[k]

@@ -12,10 +12,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.app.models.tables import (
-    AccountControl, AccountFeature, Analysis, AuditLog, Transaction,
+    AccountControl, AccountFeature, Analysis, AuditLog, NetworkAlert, NetworkMember, Transaction,
 )
 
-STATUSES = ("held", "risk_reported", "released")
+STATUSES = ("held", "risk_reported", "complaint_filed", "released")
 
 
 def _iso(d):
@@ -92,6 +92,43 @@ def release_account(db, analysis_id, account_id, actor, reason=None) -> dict:
 
 def report_risk(db, analysis_id, account_id, actor, reason=None) -> dict:
     return _upsert(db, analysis_id, account_id, "risk_reported", actor, None, reason)
+
+
+def network_members(db: Session, analysis_id: str, network_id: str) -> list[str]:
+    """Member accounts of one flagged network in one analysis (404 if unknown)."""
+    _analysis(db, analysis_id)
+    net = db.scalar(select(NetworkAlert).where(NetworkAlert.analysis_id == analysis_id,
+                                                NetworkAlert.network_id == network_id))
+    if net is None:
+        raise LookupError("unknown network_id for this analysis")
+    return [m.account_id for m in db.scalars(select(NetworkMember)
+            .where(NetworkMember.network_alert_id == net.id)).all()]
+
+
+def set_network_status(db, analysis_id, network_id, actor, status, reason=None) -> dict:
+    """Apply one admin status (e.g. held = stop in TRACE) to every member account
+    of a flagged network. Used to stop a whole suspected mule network at once,
+    or release it after cross-verification clears it."""
+    members = network_members(db, analysis_id, network_id)
+    if not members:
+        raise LookupError("network has no member accounts")
+    rows = [_upsert(db, analysis_id, acct, status, actor, None, reason) for acct in members]
+    db.add(AuditLog(action=f"admin.network_{status}", entity_type="network",
+                    entity_id=network_id,
+                    detail={"analysis_id": analysis_id, "network_id": network_id,
+                            "accounts": members, "status": status, "actor": actor,
+                            "reason": reason}))
+    db.commit()
+    return {"network_id": network_id, "analysis_id": analysis_id, "status": status,
+            "accounts_updated": len(rows), "controls": rows}
+
+
+def hold_network(db, analysis_id, network_id, actor, reason=None) -> dict:
+    return set_network_status(db, analysis_id, network_id, actor, "held", reason)
+
+
+def release_network(db, analysis_id, network_id, actor, reason=None) -> dict:
+    return set_network_status(db, analysis_id, network_id, actor, "released", reason)
 
 
 def hold_transaction(db, analysis_id, transaction_id, actor, reason=None) -> dict:

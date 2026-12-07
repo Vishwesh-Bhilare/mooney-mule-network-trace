@@ -78,6 +78,29 @@ function MoneyTrail({ detail, selected, onSelect }: {
 }) {
   const [wrapRef, wrapW] = useMeasure<HTMLDivElement>();
   const transfers = detail.transfers ?? [];
+  /* Replay of observed transfers: how many leading transfers (in time order)
+     are lit up. Defaults to all shown; Play restarts from the first transfer.
+     This replays recorded transfers — it does not simulate or trace funds. */
+  const [replayIdx, setReplayIdx] = useState(transfers.length);
+  const [playing, setPlaying] = useState(false);
+  const prefix = useMemo(() => {
+    const out = [0];
+    for (const t of transfers) out.push(out[out.length - 1] + t.amount);
+    return out;
+  }, [transfers]);
+  useEffect(() => { setReplayIdx(transfers.length); setPlaying(false); }, [detail.network_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!playing) return;
+    const step = Math.max(1, Math.ceil(transfers.length / 60));
+    const id = setInterval(() => {
+      setReplayIdx((v) => {
+        const next = Math.min(transfers.length, v + step);
+        if (next >= transfers.length) setPlaying(false);
+        return next;
+      });
+    }, 600);
+    return () => clearInterval(id);
+  }, [playing, transfers.length]);
   const riskOf = useMemo(() => new Map(detail.accounts.map((a) => [a.account_id, a.risk])), [detail]);
   const lanes = useMemo(() => {
     const seen: string[] = [];
@@ -102,12 +125,27 @@ function MoneyTrail({ detail, selected, onSelect }: {
   const cy = (a: string) => TOP + (laneIdx.get(a) ?? 0) * LANE_H + LANE_H / 2;
   let prevDay = "";
 
+  const movedSoFar = prefix[Math.min(replayIdx, prefix.length - 1)] ?? 0;
+  const play = () => { if (replayIdx >= transfers.length) setReplayIdx(0); setPlaying(true); };
   return (
     <div className="card" style={{ overflow: "auto" }} ref={wrapRef}>
-      <h2>Money trail</h2>
+      <h2>Money trail replay</h2>
       <p className="mute small" style={{ marginTop: 0 }}>
         Each line is an account. Each arrow is one transfer, in time order from left to right. Spacing is not to scale.
+        This is a <b>replay of observed transfers</b> — it does not simulate anything or trace specific funds (money is fungible).
       </p>
+      <div className="row" style={{ marginBottom: 8 }}>
+        {playing
+          ? <button className="btn-primary" onClick={() => setPlaying(false)}>⏸ Pause replay</button>
+          : <button className="btn-primary" onClick={play}>▶ {replayIdx >= transfers.length || replayIdx === 0 ? "Play replay" : "Resume replay"}</button>}
+        <input type="range" min={0} max={transfers.length} value={replayIdx} aria-label="Replay position"
+          style={{ flex: 1, minWidth: 140 }}
+          onChange={(e) => { setPlaying(false); setReplayIdx(Number(e.target.value)); }} />
+        <span className="mute small">
+          <b style={{ color: "#22303e" }}>{inr(movedSoFar)}</b> moved · {replayIdx}/{transfers.length} transfers
+          {replayIdx > 0 ? ` · up to ${fmtDayTime(transfers[replayIdx - 1].timestamp)}` : ""}
+        </span>
+      </div>
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ display: "block" }} role="img" aria-label="Transfers between accounts over time">
         <defs>
           <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
@@ -135,8 +173,9 @@ function MoneyTrail({ detail, selected, onSelect }: {
           const color = hot ? "#b0262c" : "#1d5c66";
           const labelDy = y2 > y1 ? -8 : 17;
           const amt = t.amount >= 1000 ? `${(t.amount / 1000).toFixed(1)}k` : `₹${Math.round(t.amount)}`;
+          const ahead = i >= replayIdx; // not yet reached in the replay: ghosted
           return (
-            <g key={t.transaction_id} onClick={() => onSelect(t.source)} style={{ cursor: "pointer" }}>
+            <g key={t.transaction_id} onClick={() => onSelect(t.source)} style={{ cursor: "pointer", opacity: ahead ? 0.13 : 1 }}>
               <title>{`${t.transaction_id} · ${t.source} → ${t.destination} · ${inr(t.amount)} · ${fmtDayTime(t.timestamp)}`}</title>
               {dayLabel && <text x={x} y={18} textAnchor="middle" fontSize="12" fontWeight="700" fill="#475569">{dayLabel}</text>}
               <line x1={x} y1={y1} x2={x} y2={y2 + (y2 > y1 ? -7 : 7)} stroke={color} strokeWidth="1.7" markerEnd={`url(#${hot ? "arrR" : "arrT"})`} />
@@ -148,7 +187,7 @@ function MoneyTrail({ detail, selected, onSelect }: {
         })}
       </svg>
       <p className="small" style={{ marginBottom: 0 }}>
-        <span className="red">Red arrows</span> <span className="mute">touch the selected account. Amounts in thousands of rupees where shown as “k”.</span>
+        <span className="red">Red arrows</span> <span className="mute">touch the selected account. Faded arrows happen later in the replay. Amounts in thousands of rupees where shown as “k”.</span>
       </p>
     </div>
   );
@@ -261,8 +300,13 @@ function LayeredMap({ detail, selected, onSelect }: {
           if (!s || !d) return null;
           const back = d.col <= s.col;
           const x1 = s.x + NW, y1 = s.y + NH / 2, x2 = d.x, y2 = d.y + NH / 2;
+          // Intra-column (cycle) edges loop out to the right of the cards
+          // instead of crossing neighbouring columns.
+          const path = d.col === s.col
+            ? `M${x1} ${y1} C${x1 + 44} ${y1}, ${x2 + NW + 44} ${y2}, ${x2 + NW} ${y2}`
+            : `M${x1} ${y1} C${x1 + 56} ${y1}, ${x2 - 56} ${y2}, ${x2} ${y2}`;
           return (
-            <path key={`${e.source}>${e.target}`} d={`M${x1} ${y1} C${x1 + 56} ${y1}, ${x2 - 56} ${y2}, ${x2} ${y2}`}
+            <path key={`${e.source}>${e.target}`} d={path}
               fill="none" stroke={back ? "#c0454f" : "#9db8bc"} strokeWidth={1 + 6 * Math.sqrt(e.amount / maxAmt)}
               strokeDasharray={back ? "5 4" : undefined} opacity={back ? 0.85 : 0.55} />
           );
@@ -326,12 +370,9 @@ export default function Explorer() {
         edges: d.edges.map((e) => edgeOf(e.source, e.target, e.count, e.amount, true)),
       });
       setSel(d.accounts[0]?.account_id ?? null);
-      const txCount = d.transfers?.length ?? 0;
-      // Default view by layout fit, not fixed count thresholds: the trail at
-      // minimum column width must fit beside the account panel.
-      const avail = (document.querySelector(".expage")?.clientWidth ?? 1100) - 420;
-      const trailW = 150 + txCount * 46 + 16;
-      setView(trailW <= avail && d.accounts.length <= 14 ? "trail" : "map");
+      // Default view by lane readability: few accounts -> Money trail (it
+      // scrolls horizontally at natural size); many accounts -> layered map.
+      setView(d.accounts.length <= 10 ? "trail" : "map");
     } catch (e) {
       setError(msg(e));
     } finally {

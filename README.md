@@ -156,6 +156,14 @@ npm run dev            # http://localhost:3000 (API on :8000; set NEXT_PUBLIC_AP
 
 Screens: Overview (`/`) and Network Explorer (`/explorer`). The original single-file viewer is still served by the API at `/`.
 
+### Route tracker (`/tracker`) — branch `feature/fund-flow-simulation`
+
+Every node is a bank account (not necessarily the scammer's — mules are usually third parties). Click a route on the account graph **in order**, or pick **source → destination** and let the model find the path; *Track route* then follows the funds hop-by-hop (amounts, dwell, pass-through, per-account TAMR), scores the route as a money-mule pattern, and expands **upstream** (who funded the source) and **downstream** (where the destination sent funds next) — extendable with one click. Gaps in a clicked route are bridged through observed transfers or reported missing. See [`docs/route-tracking.md`](docs/route-tracking.md).
+
+### Fund-flow simulator (`/simulate`) — branch `feature/fund-flow-simulation`
+
+Pick a total amount **X** (slider, ₹1,000–₹50 lakh) and how it travels — **directly** origin→destination, **layered** through intermediary accounts, **gathered** from several accounts into one collector then forwarded, **split and recombined**, or **branching out like a tree** through many intermediaries (routes are not compulsory straight lines). Set hop delay (15min–48h), per-hop retention % and repetitions; press play to animate the funds with live balances. The generated transfers are scored by the same chain (6h) and pass-through (12h) detectors as live data, producing a money-mule path prediction (0–100, Low / Needs review / High priority) with component breakdown and factors. Delays beyond 6h visibly break chain linkage — see [`docs/simulation.md`](docs/simulation.md).
+
 ### Demo flow
 
 1. Start the API and open http://localhost:8000
@@ -181,12 +189,19 @@ All routes live under `/api`. Interactive docs: `/docs`. Most routes take `analy
 | GET | `/api/accounts/{id}` | Account intelligence: risk, components, factors, evidence |
 | GET | `/api/accounts/{id}/neighbors` | Connected accounts |
 | GET | `/api/accounts/{id}/transactions` | Account transaction history (newest first) + in/out totals |
-| POST | `/api/admin/login` (+ `GET /api/admin/me`) | Optional admin login (env `ADMIN_USERNAME`/`ADMIN_PASSWORD`; dev default `admin`/`admin123`) |
+| POST | `/api/admin/login` (+ `GET /api/admin/me`) | Optional admin login (env `ADMIN_USERNAME`/`ADMIN_PASSWORD`; **no default password** — unset = login disabled) |
 | POST | `/api/admin/accounts/{id}/hold|release|report-risk`, `/api/admin/transactions/{id}/hold` | Admin-only TRACE-internal hold/report flags (audit-logged; never stops real bank transfers) |
 | GET | `/api/admin/controls` | Current admin control status per account in an analysis |
+| GET | `/api/admin/queue` | Admin-only queue: flagged (likely mule) networks only, never the full graph |
+| POST | `/api/admin/networks/{id}/hold|release` | Hold/stop (or release) a whole flagged network in TRACE |
+| POST | `/api/admin/networks/{id}/attention-report` | Generate a draft cyber-crime complaint: self-attention transformer over the network's accounts and the TAMR model prediction |
+| POST | `/api/admin/complaints/{id}/verify|file` | Admin cross-verification (full checklist required), then filing to Cyber Crime (reference recorded; accounts marked `complaint_filed`) |
+| GET | `/api/admin/complaints[/{id}]` (+`?format=md`) | List/get complaints and the downloadable complaint pack |
 | GET | `/api/paths` | Bounded time-ordered transfer paths (≤6 hops) |
 | GET | `/api/alerts` | Ranked alerts |
 | GET | `/api/graph/*` | Neo4j-backed graph queries (`dataset_id`): alerts, networks, neighbours, expand, paths, cycles |
+| GET/POST | `/api/simulate[/modes]` | Fund-flow simulation: path modes + score a simulated transfer path (stateless, nothing persisted) |
+| GET/POST | `/api/route/graph`, `/api/route/track` | Route tracker: selectable account graph + track a clicked source→…→destination route (hops, TAMR, upstream/downstream, mule-route prediction) |
 | GET | `/api/analyses`, `/api/overview` | List analyses; Overview stats (counts, risk histogram, daily activity, top networks) |
 | GET | `/api/evaluation[/{name}]` | Model evaluation results from `experiments/results*.json` (read-only) |
 | POST/GET/PATCH | `/api/cases[/{id}]` | Create, list, update investigation cases |
@@ -216,20 +231,20 @@ Evaluated on **SYNTHETIC** data (2,000 accounts, ~40,600 transactions, 57 plante
 | E1 rule-based baseline | 0.085 | 0.233 | 0.246 | 0.239 | 0.0237 |
 | E2 behavioural ML (Isolation Forest, Sb) | 0.169 | 0.000 | 0.000 | 0.000 | 0.0309 |
 | E3 graph intelligence (Sg) | 0.859 | 0.800 | 0.842 | 0.821 | 0.0062 |
-| **E4 TRACE hybrid (TAMR)** | **0.972** | **0.933** | **0.982** | **0.957** | 0.0021 |
-| ablation: temporal pass-through only (St) | 0.830 | 0.767 | 0.807 | 0.786 | 0.0072 |
+| **E4 TRACE hybrid (TAMR)** | **0.967** | **0.933** | **0.982** | **0.957** | 0.0021 |
+| ablation: temporal pass-through only (St) | 0.798 | 0.717 | 0.754 | 0.735 | 0.0087 |
 | ablation: chain only (Sf) | 0.731 | 0.733 | 0.772 | 0.752 | 0.0082 |
 
 Network level: ring recall (≥50% of a ring inside one detected network) = **1.00**, mean best Jaccard = **0.75**, networks detected = **6**, mean purity = **0.75**.
 
-Full numbers are in `experiments/results.json` (AMLSim run: `experiments/results_amlsim.json`).
+Full numbers are in `experiments/results.json` (AMLSim run: `experiments/results_amlsim.json`; AMLSim chain-link investigation: `docs/amlsim-tuning.md`). Multi-seed check on four fresh generator seeds (11/42/101/2026, pipeline not tuned on them): TAMR PR-AUC **0.982 ± 0.009**, precision@3% 0.933 on every seed, network recall 1.00 on every seed (`experiments/results_multiseed.json`).
 
 ### Read before quoting any number
 
 - The data is generated by `intelligence/ingestion/generator.py` — **synthetic**, not real bank data, and not IBM AMLSim (AMLSim was not reachable from the build environment; an adapter exists in `intelligence/ingestion/amlsim_adapter.py`).
 - The detectors and the generator share assumptions (fast forwarding, split amounts, cycles). Chain parameters (6h window, ≥2,000 minimum value, 3+ hop evidence) were adjusted after inspecting results on this same dataset, so the figures are **optimistic**. TAMR weights were not tuned.
 - Isolation Forest alone ranks hubs and payroll accounts as most unusual, hence 0 precision at the alert budget.
-- Single synthetic seed, no confidence intervals, no chronological train/test split (the pipeline is unsupervised; labels are used only for evaluation).
+- Headline seed-7 figures are backed by a 4-seed spread (above), but there is still no chronological train/test split (the pipeline is unsupervised; labels are used only for evaluation), and the generator's patterns share assumptions with the detectors.
 - Observed transfer paths are **not** attribution of specific funds. Money is fungible.
 - Graph patterns (hubs, cycles) are not proof of crime. Marketplaces and payroll look similar.
 
@@ -283,7 +298,7 @@ Next up (see [`docs/whattodo.md`](docs/whattodo.md)):
 - Full Next.js investigation UI (overview, network explorer, account intelligence, workspace, model evaluation)
 - Network behaviour fingerprinting and network evolution detection
 - Evidence-first AI investigation assistant (local LLM summarising stored evidence only)
-- Multi-seed evaluation with confidence intervals and a chronological train/test split
+- Chronological train/test split (multi-seed evaluation done: see above)
 - XGBoost / GNN experiments, automated tests and CI
 
 ---
@@ -294,4 +309,4 @@ Next up (see [`docs/whattodo.md`](docs/whattodo.md)):
 - Without PostgreSQL the app falls back to purely in-memory storage (analyses do not survive a restart in that mode); with PostgreSQL, datasets/analyses are restored from the DB on demand.
 - The viewer needs internet for the Cytoscape CDN and has not been visually tested.
 - Runtime is ~3–5 s for 40k transactions; scaling to PaySim-sized data (millions of rows) is untested.
-- Not yet tested on a held-out generator seed, on AMLSim as the primary benchmark, or on real data.
+- Tested on held-out generator seeds (above) and benchmarked on one AMLSim run (`docs/amlsim-tuning.md` — network recovery is weak there for documented reasons); not yet tested on real bank data.

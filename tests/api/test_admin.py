@@ -18,6 +18,24 @@ class TestAdminLogin:
         assert r.status_code == 200
         assert r.json() == {"username": "admin", "admin": True}
 
+    def test_no_default_password_when_env_unset(self, client, monkeypatch):
+        # Regression: there must be no built-in fallback password. With
+        # ADMIN_PASSWORD/ADMIN_SECRET unset, every login fails and even a
+        # token forged with an empty signing key does not verify.
+        monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
+        monkeypatch.delenv("ADMIN_SECRET", raising=False)
+        assert security.check_credentials("admin123", "12345678") is False
+        assert security.check_credentials("admin", "admin123") is False
+        r = client.post("/api/admin/login", json={"username": "admin123", "password": "12345678"})
+        assert r.status_code == 401
+
+        import base64, hashlib, hmac, json
+        payload = base64.urlsafe_b64encode(json.dumps(
+            {"sub": "admin123", "exp": int(time.time()) + 3600}).encode()).rstrip(b"=").decode()
+        sig = hmac.new(b"", payload.encode(), hashlib.sha256).hexdigest()
+        r = client.get("/api/admin/me", headers={"Authorization": f"Bearer {payload}.{sig}"})
+        assert r.status_code == 401
+
     def test_me_without_token_is_401(self, client):
         assert client.get("/api/admin/me").status_code == 401
 

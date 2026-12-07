@@ -9,8 +9,11 @@ import type { AnalysisRow } from "@/lib/api";
 const NAV = [
   { href: "/", label: "Review queue" },
   { href: "/explorer", label: "Networks" },
+  { href: "/tracker", label: "Route tracker" },
   { href: "/accounts", label: "Accounts" },
   { href: "/investigations", label: "Cases" },
+  { href: "/admin", label: "Admin queue" },
+  { href: "/simulate", label: "Simulator" },
   { href: "/evaluation", label: "Evaluation" },
 ];
 const label = (a: AnalysisRow) =>
@@ -54,9 +57,11 @@ function AdminButton() {
           <form className="modal card" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
             <h1>Admin login</h1>
             <p className="mute small">
-              Log in to use TRACE-internal controls (hold / report an account or transaction for
-              review). These are recorded flags in TRACE only — they do not stop or freeze any
-              real bank transfer. Browsing, accounts and cases need no login.
+              Log in as a bank admin employee to work the flagged-network queue: hold (stop in
+              TRACE) a suspected mule network, generate the self-attention complaint report,
+              cross-verify it and file it to Cyber Crime. These are recorded flags in TRACE only —
+              real-world action on an account holder or scammer is taken by the bank / cyber cell
+              on the filed complaint. Browsing, accounts and cases need no login.
             </p>
             <label>Username<input value={user} onChange={(e) => setUser(e.target.value)} autoComplete="username" required /></label>
             <label>Password<input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="current-password" required /></label>
@@ -65,7 +70,7 @@ function AdminButton() {
               <button className="btn-primary" type="submit" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
               <button type="button" onClick={() => setOpen(false)}>Cancel</button>
             </div>
-            <p className="mute small">Local dev default (unless configured on the server): admin / admin123</p>
+            <p className="mute small">No default admin password — it is configured on the server via ADMIN_PASSWORD (unset = admin login disabled).</p>
           </form>
         </div>
       )}

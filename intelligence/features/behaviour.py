@@ -5,6 +5,8 @@ Account age is deliberately NOT used as a feature.
 """
 from __future__ import annotations
 
+from collections import deque
+
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
@@ -40,25 +42,48 @@ def account_features(tx: pd.DataFrame) -> pd.DataFrame:
 
 
 def passthrough_features(tx: pd.DataFrame, window_s: float = 12 * 3600):
-    """Share of incoming volume re-sent (>= 80%, by volume) within the window; median dwell time."""
+    """Share of incoming volume re-sent (>= 80%, by volume) within the window; median dwell time.
+
+    Outgoing volume is allocated FIFO and consumed once: an outgoing transfer
+    can forward at most its own amount across incoming transfers. (The naive
+    per-incoming window sum let one outgoing transfer satisfy every incoming
+    transfer in the window — double counting — inflating fwd_frac.)
+    """
     res = {}
     out_by = {a: (g["t"].to_numpy(), g["amount"].to_numpy()) for a, g in tx.groupby("source_account")}
     for a, g in tx.groupby("destination_account"):
         if a not in out_by:
             continue
         ot, oa = out_by[a]
-        order = np.argsort(ot)
-        ot, oa = ot[order], oa[order]
-        cum = np.concatenate([[0.0], np.cumsum(oa)])
+        order = np.argsort(ot, kind="stable")
+        ot, oa = ot[order], oa[order].astype(float)
+        iorder = np.argsort(g["t"].to_numpy(), kind="stable")
+        it = g["t"].to_numpy()[iorder]
+        ia = g["amount"].to_numpy()[iorder].astype(float)
+        queue: deque = deque()          # [time, unconsumed amount], oldest first
+        p = 0                            # next outgoing transfer not yet queued
         fwd_vol = fwd_n = 0
         dwell = []
-        for t0, a0 in zip(g["t"].to_numpy(), g["amount"].to_numpy()):
-            lo = np.searchsorted(ot, t0, side="right")
-            hi = np.searchsorted(ot, t0 + window_s, side="right")
-            if hi > lo and cum[hi] - cum[lo] >= 0.8 * a0:
+        for t0, a0 in zip(it, ia):
+            while p < len(ot) and ot[p] <= t0 + window_s:
+                queue.append([ot[p], oa[p]])
+                p += 1
+            while queue and queue[0][0] <= t0:   # sent at/before receipt: cannot forward it
+                queue.popleft()
+            allocated = 0.0
+            first_t = None
+            while queue and allocated < a0:
+                if first_t is None:
+                    first_t = queue[0][0]
+                take = min(queue[0][1], a0 - allocated)
+                queue[0][1] -= take
+                allocated += take
+                if queue[0][1] <= 0:
+                    queue.popleft()
+            if a0 > 0 and allocated >= 0.8 * a0:
                 fwd_vol += a0
                 fwd_n += 1
-                dwell.append(ot[lo] - t0)
+                dwell.append(first_t - t0)
         res[a] = {"fwd_frac": fwd_vol / g["amount"].sum(), "fwd_n": fwd_n,
                   "dwell_med_h": float(np.median(dwell) / 3600) if dwell else np.nan}
     return pd.DataFrame.from_dict(res, orient="index")

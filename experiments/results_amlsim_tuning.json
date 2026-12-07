@@ -1,0 +1,582 @@
+{
+ "data_dir": "datasets/processed/amlsim_v1",
+ "pt_window_s": 172800,
+ "split": {
+  "tune_rings": 196,
+  "test_rings": 195,
+  "method": "alternate ring ids within each pattern (stratified)"
+ },
+ "grid": [
+  {
+   "label": "base w48h min0 r0.4",
+   "chain_kw": {
+    "window_s": 172800,
+    "min_amount": 0.0,
+    "min_ratio": 0.4
+   },
+   "chain_links": {
+    "linked_hops": 292425,
+    "deep_hops_depth>=3": 89746,
+    "cycle_edges": 18
+   },
+   "seconds": 10.2,
+   "tune": {
+    "network_recall@50%coverage": 0.05102040816326531,
+    "mean_best_jaccard": 0.0017,
+    "n_networks": 1,
+    "mean_network_purity": 0.2584,
+    "max_network_size": 623,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0309,
+     "fan_in": 0.0707
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.07692307692307693,
+    "mean_best_jaccard": 0.0018,
+    "n_networks": 1,
+    "mean_network_purity": 0.2536,
+    "max_network_size": 623,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0737,
+     "fan_in": 0.08
+    }
+   }
+  },
+  {
+   "label": "w0h min0 r0.4 (same-step only)",
+   "chain_kw": {
+    "window_s": 0.0,
+    "min_amount": 0.0,
+    "min_ratio": 0.4
+   },
+   "chain_links": {
+    "linked_hops": 88553,
+    "deep_hops_depth>=3": 5382,
+    "cycle_edges": 0
+   },
+   "seconds": 8.8,
+   "tune": {
+    "network_recall@50%coverage": 0.015306122448979591,
+    "mean_best_jaccard": 0.006,
+    "n_networks": 6,
+    "mean_network_purity": 0.2803,
+    "max_network_size": 354,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0103,
+     "fan_in": 0.0202
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.020512820512820513,
+    "mean_best_jaccard": 0.0054,
+    "n_networks": 6,
+    "mean_network_purity": 0.2577,
+    "max_network_size": 354,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0211,
+     "fan_in": 0.02
+    }
+   }
+  },
+  {
+   "label": "w24h min0 r0.4",
+   "chain_kw": {
+    "window_s": 86400,
+    "min_amount": 0.0,
+    "min_ratio": 0.4
+   },
+   "chain_links": {
+    "linked_hops": 221145,
+    "deep_hops_depth>=3": 44457,
+    "cycle_edges": 11
+   },
+   "seconds": 9.6,
+   "tune": {
+    "network_recall@50%coverage": 0.04591836734693878,
+    "mean_best_jaccard": 0.0018,
+    "n_networks": 1,
+    "mean_network_purity": 0.2495,
+    "max_network_size": 553,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0309,
+     "fan_in": 0.0606
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.041025641025641026,
+    "mean_best_jaccard": 0.0017,
+    "n_networks": 1,
+    "mean_network_purity": 0.2423,
+    "max_network_size": 553,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0316,
+     "fan_in": 0.05
+    }
+   }
+  },
+  {
+   "label": "w24h min150 r0.4 (~median)",
+   "chain_kw": {
+    "window_s": 86400,
+    "min_amount": 150.0,
+    "min_ratio": 0.4
+   },
+   "chain_links": {
+    "linked_hops": 84850,
+    "deep_hops_depth>=3": 11426,
+    "cycle_edges": 4
+   },
+   "seconds": 8.7,
+   "tune": {
+    "network_recall@50%coverage": 0.02040816326530612,
+    "mean_best_jaccard": 0.0016,
+    "n_networks": 2,
+    "mean_network_purity": 0.1172,
+    "max_network_size": 384,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0206,
+     "fan_in": 0.0202
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.010256410256410256,
+    "mean_best_jaccard": 0.0015,
+    "n_networks": 2,
+    "mean_network_purity": 0.112,
+    "max_network_size": 384,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0105,
+     "fan_in": 0.01
+    }
+   }
+  },
+  {
+   "label": "w24h min440 r0.4 (~p75)",
+   "chain_kw": {
+    "window_s": 86400,
+    "min_amount": 440.0,
+    "min_ratio": 0.4
+   },
+   "chain_links": {
+    "linked_hops": 20238,
+    "deep_hops_depth>=3": 504,
+    "cycle_edges": 0
+   },
+   "seconds": 7.7,
+   "tune": {
+    "network_recall@50%coverage": 0.0,
+    "mean_best_jaccard": 0.0,
+    "n_networks": 1,
+    "mean_network_purity": 0.0,
+    "max_network_size": 3,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0,
+     "fan_in": 0.0
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.0,
+    "mean_best_jaccard": 0.0,
+    "n_networks": 1,
+    "mean_network_purity": 0.0,
+    "max_network_size": 3,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0,
+     "fan_in": 0.0
+    }
+   }
+  },
+  {
+   "label": "w48h min440 r0.4",
+   "chain_kw": {
+    "window_s": 172800,
+    "min_amount": 440.0,
+    "min_ratio": 0.4
+   },
+   "chain_links": {
+    "linked_hops": 21359,
+    "deep_hops_depth>=3": 571,
+    "cycle_edges": 0
+   },
+   "seconds": 7.8,
+   "tune": {
+    "network_recall@50%coverage": 0.0,
+    "mean_best_jaccard": 0.0007,
+    "n_networks": 5,
+    "mean_network_purity": 0.0667,
+    "max_network_size": 4,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0,
+     "fan_in": 0.0
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.0,
+    "mean_best_jaccard": 0.0027,
+    "n_networks": 5,
+    "mean_network_purity": 0.1667,
+    "max_network_size": 4,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0,
+     "fan_in": 0.0
+    }
+   }
+  },
+  {
+   "label": "w24h min440 r0.8",
+   "chain_kw": {
+    "window_s": 86400,
+    "min_amount": 440.0,
+    "min_ratio": 0.8
+   },
+   "chain_links": {
+    "linked_hops": 18519,
+    "deep_hops_depth>=3": 496,
+    "cycle_edges": 0
+   },
+   "seconds": 7.7,
+   "tune": {
+    "network_recall@50%coverage": 0.0,
+    "mean_best_jaccard": 0.0,
+    "n_networks": 1,
+    "mean_network_purity": 0.0,
+    "max_network_size": 3,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0,
+     "fan_in": 0.0
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.0,
+    "mean_best_jaccard": 0.0,
+    "n_networks": 1,
+    "mean_network_purity": 0.0,
+    "max_network_size": 3,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0,
+     "fan_in": 0.0
+    }
+   }
+  },
+  {
+   "label": "w24h min150 r0.8",
+   "chain_kw": {
+    "window_s": 86400,
+    "min_amount": 150.0,
+    "min_ratio": 0.8
+   },
+   "chain_links": {
+    "linked_hops": 60817,
+    "deep_hops_depth>=3": 3639,
+    "cycle_edges": 0
+   },
+   "seconds": 8.2,
+   "tune": {
+    "network_recall@50%coverage": 0.00510204081632653,
+    "mean_best_jaccard": 0.0024,
+    "n_networks": 2,
+    "mean_network_purity": 0.2964,
+    "max_network_size": 158,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0,
+     "fan_in": 0.0101
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.0,
+    "mean_best_jaccard": 0.0031,
+    "n_networks": 2,
+    "mean_network_purity": 0.4536,
+    "max_network_size": 158,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0,
+     "fan_in": 0.0
+    }
+   }
+  },
+  {
+   "label": "w24h min440 r0.4 maxpred10",
+   "chain_kw": {
+    "window_s": 86400,
+    "min_amount": 440.0,
+    "min_ratio": 0.4,
+    "max_pred": 10
+   },
+   "chain_links": {
+    "linked_hops": 20238,
+    "deep_hops_depth>=3": 504,
+    "cycle_edges": 0
+   },
+   "seconds": 7.7,
+   "tune": {
+    "network_recall@50%coverage": 0.0,
+    "mean_best_jaccard": 0.0,
+    "n_networks": 1,
+    "mean_network_purity": 0.0,
+    "max_network_size": 3,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0,
+     "fan_in": 0.0
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.0,
+    "mean_best_jaccard": 0.0,
+    "n_networks": 1,
+    "mean_network_purity": 0.0,
+    "max_network_size": 3,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0,
+     "fan_in": 0.0
+    }
+   }
+  },
+  {
+   "label": "w72h min440 r0.8",
+   "chain_kw": {
+    "window_s": 259200,
+    "min_amount": 440.0,
+    "min_ratio": 0.8
+   },
+   "chain_links": {
+    "linked_hops": 19523,
+    "deep_hops_depth>=3": 556,
+    "cycle_edges": 0
+   },
+   "seconds": 7.7,
+   "tune": {
+    "network_recall@50%coverage": 0.0,
+    "mean_best_jaccard": 0.0007,
+    "n_networks": 6,
+    "mean_network_purity": 0.0556,
+    "max_network_size": 4,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0,
+     "fan_in": 0.0
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.0,
+    "mean_best_jaccard": 0.0027,
+    "n_networks": 6,
+    "mean_network_purity": 0.1389,
+    "max_network_size": 4,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0,
+     "fan_in": 0.0
+    }
+   }
+  },
+  {
+   "label": "w48h min0 r0.9",
+   "chain_kw": {
+    "window_s": 172800,
+    "min_amount": 0.0,
+    "min_ratio": 0.9
+   },
+   "chain_links": {
+    "linked_hops": 95754,
+    "deep_hops_depth>=3": 9559,
+    "cycle_edges": 1
+   },
+   "seconds": 9.9,
+   "tune": {
+    "network_recall@50%coverage": 0.025510204081632654,
+    "mean_best_jaccard": 0.01,
+    "n_networks": 7,
+    "mean_network_purity": 0.3264,
+    "max_network_size": 242,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0515,
+     "fan_in": 0.0
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.020512820512820513,
+    "mean_best_jaccard": 0.0105,
+    "n_networks": 7,
+    "mean_network_purity": 0.3473,
+    "max_network_size": 242,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0421,
+     "fan_in": 0.0
+    }
+   }
+  },
+  {
+   "label": "w72h min0 r0.9",
+   "chain_kw": {
+    "window_s": 259200,
+    "min_amount": 0.0,
+    "min_ratio": 0.9
+   },
+   "chain_links": {
+    "linked_hops": 128710,
+    "deep_hops_depth>=3": 17178,
+    "cycle_edges": 5
+   },
+   "seconds": 10.4,
+   "tune": {
+    "network_recall@50%coverage": 0.04591836734693878,
+    "mean_best_jaccard": 0.0155,
+    "n_networks": 9,
+    "mean_network_purity": 0.3668,
+    "max_network_size": 353,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0722,
+     "fan_in": 0.0202
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.035897435897435895,
+    "mean_best_jaccard": 0.0172,
+    "n_networks": 9,
+    "mean_network_purity": 0.4342,
+    "max_network_size": 353,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0737,
+     "fan_in": 0.0
+    }
+   }
+  },
+  {
+   "label": "w72h min0 r0.9 maxpred5",
+   "chain_kw": {
+    "window_s": 259200,
+    "min_amount": 0.0,
+    "min_ratio": 0.9,
+    "max_pred": 5
+   },
+   "chain_links": {
+    "linked_hops": 111009,
+    "deep_hops_depth>=3": 11911,
+    "cycle_edges": 3
+   },
+   "seconds": 10.0,
+   "tune": {
+    "network_recall@50%coverage": 0.03571428571428571,
+    "mean_best_jaccard": 0.0094,
+    "n_networks": 5,
+    "mean_network_purity": 0.3659,
+    "max_network_size": 309,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0515,
+     "fan_in": 0.0202
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.035897435897435895,
+    "mean_best_jaccard": 0.0027,
+    "n_networks": 5,
+    "mean_network_purity": 0.1089,
+    "max_network_size": 309,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0632,
+     "fan_in": 0.01
+    }
+   }
+  },
+  {
+   "label": "w96h min0 r0.9",
+   "chain_kw": {
+    "window_s": 345600,
+    "min_amount": 0.0,
+    "min_ratio": 0.9
+   },
+   "chain_links": {
+    "linked_hops": 158807,
+    "deep_hops_depth>=3": 31753,
+    "cycle_edges": 8
+   },
+   "seconds": 10.9,
+   "tune": {
+    "network_recall@50%coverage": 0.09693877551020408,
+    "mean_best_jaccard": 0.0147,
+    "n_networks": 6,
+    "mean_network_purity": 0.4981,
+    "max_network_size": 472,
+    "recall@50%_by_pattern": {
+     "cycle": 0.1546,
+     "fan_in": 0.0404
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.07692307692307693,
+    "mean_best_jaccard": 0.0081,
+    "n_networks": 6,
+    "mean_network_purity": 0.3179,
+    "max_network_size": 472,
+    "recall@50%_by_pattern": {
+     "cycle": 0.1368,
+     "fan_in": 0.02
+    }
+   }
+  },
+  {
+   "label": "w72h min0 r0.95",
+   "chain_kw": {
+    "window_s": 259200,
+    "min_amount": 0.0,
+    "min_ratio": 0.95
+   },
+   "chain_links": {
+    "linked_hops": 80999,
+    "deep_hops_depth>=3": 7387,
+    "cycle_edges": 5
+   },
+   "seconds": 10.4,
+   "tune": {
+    "network_recall@50%coverage": 0.025510204081632654,
+    "mean_best_jaccard": 0.0211,
+    "n_networks": 15,
+    "mean_network_purity": 0.3633,
+    "max_network_size": 155,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0515,
+     "fan_in": 0.0
+    }
+   },
+   "test": {
+    "network_recall@50%coverage": 0.046153846153846156,
+    "mean_best_jaccard": 0.0391,
+    "n_networks": 15,
+    "mean_network_purity": 0.5975,
+    "max_network_size": 155,
+    "recall@50%_by_pattern": {
+     "cycle": 0.0947,
+     "fan_in": 0.0
+    }
+   }
+  }
+ ],
+ "selected_on_tune": "w96h min0 r0.9",
+ "selected_chain_kw": {
+  "window_s": 345600,
+  "min_amount": 0.0,
+  "min_ratio": 0.9
+ },
+ "selected_on_test": {
+  "network_recall@50%coverage": 0.07692307692307693,
+  "mean_best_jaccard": 0.0081,
+  "n_networks": 6,
+  "mean_network_purity": 0.3179,
+  "max_network_size": 472,
+  "recall@50%_by_pattern": {
+   "cycle": 0.1368,
+   "fan_in": 0.02
+  }
+ },
+ "base_on_test": {
+  "network_recall@50%coverage": 0.07692307692307693,
+  "mean_best_jaccard": 0.0018,
+  "n_networks": 1,
+  "mean_network_purity": 0.2536,
+  "max_network_size": 623,
+  "recall@50%_by_pattern": {
+   "cycle": 0.0737,
+   "fan_in": 0.08
+  }
+ },
+ "note": "Rule selected on TUNE rings only (max recall@50%coverage, then mean best Jaccard); TEST figures for that rule are the held-out report. Base rule is the original 48h/min_amount=0 run."
+}
