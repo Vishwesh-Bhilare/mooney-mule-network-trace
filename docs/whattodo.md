@@ -25,7 +25,10 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 - [x] **Account Intelligence**: `/accounts` (lookup + top alerts) and `/accounts/[accountId]` (risk breakdown, factors, chain/cycle evidence, volume totals, transaction history via `GET /api/accounts/{id}/transactions`). Connected accounts remain in the Explorer's expand/graph views.
 - [x] **Investigation Workspace**: `/investigations` (case list + status filter) and `/investigations/[caseId]` (status/notes editing, network summary, accounts, internal edges, chain/cycle evidence, timeline, report JSON/.md downloads).
 - [x] **Admin login + TRACE-internal controls**: optional (never required to browse); top-right “Admin login” in the header, env-configured user (`ADMIN_USERNAME`/`ADMIN_PASSWORD`, dev default `admin`/`admin123`), HMAC bearer tokens. Admins can hold/release/report-as-risk an account or hold a specific transaction (`/api/admin/*`, `account_controls` table + audit log). These are recorded flags inside TRACE only — TRACE never stops/freezes real bank transfers (analyst-support rule).
+<<<<<<< HEAD
 - [x] **Model Evaluation**: `/evaluation` page (algorithm comparison, network-level metrics, per-ring coverage, caveats) served read-only from `experiments/results*.json` via `GET /api/evaluation[/{name}]`; values are shown exactly as computed. Re-run with `./run.sh eval`.
+
+=======
 
 ---
 
@@ -90,12 +93,6 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 | Dev 1 | Graph algorithms | Snapshot comparison, temporal motifs, reduce false chains, AMLSim testing |
 | Dev 2 | ML & risk fusion | Multi-seed eval + CIs, LOF, chronological split, coefficient calibration, fingerprints |
 | Dev 3 | Backend & data | PostgreSQL ✅ done; Neo4j load ✅ done; Cases/reports ✅ done; next: Alembic, finish split of `main.py`, background jobs |
-| Dev 4 | Frontend | Next.js app, five screens, Cytoscape explorer, Recharts |
+| Dev 4 | Frontend | Next.js app ✅ done (four screens: Overview, Explorer, Account Intelligence, Investigation Workspace); remaining: Explorer time filters |
 
 ---
-
-## Demo-critical order (recommended)
-
-1. Multi-seed evaluation with confidence intervals (protects every number on the slides; the Evaluation screen already renders `results*.json`, so intervals can be added to it directly).
-2. One differentiator demonstrably working end-to-end (evolution or fingerprinting).
-3. Hardening: Alembic migrations, finish the `main.py` split, tests/CI, persistence speed (deferred), Explorer time filters.
