@@ -53,10 +53,31 @@ def overview(analysis_id: str, db: Session = Depends(get_db)):
                             .join(NetworkAlert, NetworkAlert.id == NetworkMember.network_alert_id)
                             .where(NetworkAlert.analysis_id == analysis_id))
         nets = db.scalars(select(NetworkAlert).where(NetworkAlert.analysis_id == analysis_id)
-                          .order_by(NetworkAlert.risk.desc()).limit(5)).all()
+                          .order_by(NetworkAlert.risk.desc())).all()
+        # Review-queue rows: every network (risk desc) with internal transfer
+        # count and per-day internal activity for the sparkline.
+        net_rows = []
+        for n in nets:
+            members = db.scalars(select(NetworkMember.account_id)
+                                 .where(NetworkMember.network_alert_id == n.id)).all()
+            active = []
+            if members:
+                for d, c in db.execute(select(func.date(Transaction.timestamp).label("d"), func.count())
+                                       .where(Transaction.dataset_id == ds,
+                                              Transaction.source_account.in_(members),
+                                              Transaction.destination_account.in_(members))
+                                       .group_by("d").order_by("d")).all():
+                    active.append({"date": d.isoformat() if hasattr(d, "isoformat") else str(d),
+                                   "count": int(c)})
+            net_rows.append({"network_id": n.network_id, "size": n.size,
+                             "risk": round(n.risk, 2),
+                             "coordination": None if n.coordination is None else round(n.coordination, 1),
+                             "internal_volume": None if n.internal_volume is None else float(n.internal_volume),
+                             "internal_transfers": sum(x["count"] for x in active),
+                             "active_days": active})
         top = db.execute(select(AccountFeature.account_id, risk).where(scored, risk.is_not(None))
                          .order_by(risk.desc()).limit(5)).all()
-        day = func.date_trunc("day", Transaction.timestamp).label("d")
+        day = func.date(Transaction.timestamp).label("d")
         daily = db.execute(select(day, func.count(), func.sum(Transaction.amount))
                            .where(Transaction.dataset_id == ds).group_by("d").order_by("d")).all()
     except SQLAlchemyError:
@@ -68,9 +89,9 @@ def overview(analysis_id: str, db: Session = Depends(get_db)):
         "high_priority_accounts": high, "review_accounts": review,
         "thresholds": {"high_priority": HIGH, "review": REVIEW},
         "risk_histogram": [{"range": f"{i * 10}-{i * 10 + 10}", "accounts": n} for i, n in enumerate(hist)],
-        "top_networks": [{"network_id": n.network_id, "size": n.size, "risk": round(n.risk, 2),
-                          "coordination": None if n.coordination is None else round(n.coordination, 1)} for n in nets],
+        "top_networks": net_rows,
         "top_accounts": [{"account_id": x, "risk": round(float(r), 2)} for x, r in top],
-        "daily_activity": [{"date": d.date().isoformat(), "transactions": c, "volume": float(v or 0)} for d, c, v in daily],
+        "daily_activity": [{"date": d.date().isoformat() if hasattr(d, "date") else str(d)[:10],
+                            "transactions": c, "volume": float(v or 0)} for d, c, v in daily],
         "note": "Scores rank accounts for analyst review; they are not findings of wrongdoing.",
     }

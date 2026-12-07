@@ -12,8 +12,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <AnalysisProvider>
           <AdminProvider>
-            <Header />
-            {children}
+            <div className="shell">
+              <Header />
+              <div className="main">{children}</div>
+            </div>
           </AdminProvider>
         </AnalysisProvider>
       </body>

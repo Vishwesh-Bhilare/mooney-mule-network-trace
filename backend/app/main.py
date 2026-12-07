@@ -30,6 +30,7 @@ from backend.app.api.accounts import router as accounts_router
 from backend.app.services import persistence
 from intelligence.ingestion.loader import ValidationError, normalise
 from intelligence.pipeline import run as run_pipeline
+from intelligence.risk.tamr import W as TAMR_WEIGHTS
 from intelligence.temporal.paths import find_paths
 
 logger = logging.getLogger(__name__)
@@ -123,6 +124,9 @@ def _account_card(a, res, tx_by_acct=None):
     df = res["scores"]
     row = df.loc[a]
     return {"account_id": a, "risk": round(float(row.R), 2),
+            "network_id": next((n["network_id"] for n in res.get("networks", [])
+                                if a in n.get("members", [])), None),
+            "weights": dict(TAMR_WEIGHTS),
             "components": {k: {"score": round(float(row[k]), 2), "weighted": round(float(row[f"c_{k}"]), 2)} for k in ("Sg", "Sb", "St", "Sf")},
             "factors": res["explain"](a), "chain_evidence_tx_ids": res["ev_path"].get(a, []), "cycle_evidence_tx_ids": res["ev_cycle"].get(a, []),
             "community": int(row.community) if pd.notna(row.community) else None}
@@ -186,7 +190,12 @@ def network(nid: str, analysis_id: str):
     sub = tx[tx.source_account.isin(m) & tx.destination_account.isin(m)]
     edges = (sub.groupby(["source_account", "destination_account"]).agg(count=("amount", "size"), amount=("amount", "sum"),
              tx_ids=("transaction_id", list)).reset_index())
+    ordered = sub.sort_values(["timestamp", "transaction_id"])
     return {**{k: v for k, v in n.items() if k != "members"},
+            "transfers_truncated": len(ordered) > 1000,
+            "transfers": [{"transaction_id": r.transaction_id, "source": r.source_account,
+                           "destination": r.destination_account, "amount": float(r.amount),
+                           "timestamp": str(r.timestamp)} for r in ordered.head(1000).itertuples()],
             "accounts": [_account_card(x, res) for x in sorted(m, key=lambda x: -res["scores"].R[x])],
             "edges": [{"source": r.source_account, "target": r.destination_account, "count": int(r.count), "amount": float(r.amount),
                        "transaction_ids": r.tx_ids} for r in edges.itertuples()],

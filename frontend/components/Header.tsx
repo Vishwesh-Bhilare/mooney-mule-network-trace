@@ -7,10 +7,10 @@ import { useAdmin } from "./AdminContext";
 import type { AnalysisRow } from "@/lib/api";
 
 const NAV = [
-  { href: "/", label: "Overview" },
-  { href: "/explorer", label: "Network Explorer" },
-  { href: "/accounts", label: "Account Intelligence" },
-  { href: "/investigations", label: "Investigation Workspace" },
+  { href: "/", label: "Review queue" },
+  { href: "/explorer", label: "Networks" },
+  { href: "/accounts", label: "Accounts" },
+  { href: "/investigations", label: "Cases" },
 ];
 const label = (a: AnalysisRow) =>
   `${a.analysis_id} · ${a.filename ?? "dataset"} · ${a.networks} networks · ${(a.created_at ?? "").slice(0, 16).replace("T", " ")}`;
@@ -25,10 +25,10 @@ function AdminButton() {
 
   if (admin) {
     return (
-      <span className="adminbox">
-        <span className="badge on">Admin · {admin}</span>
+      <div className="adminbox">
+        <span className="badge on" style={{ textAlign: "center" }}>Admin · {admin}</span>
         <button onClick={logout}>Log out</button>
-      </span>
+      </div>
     );
   }
 
@@ -47,7 +47,7 @@ function AdminButton() {
 
   return (
     <>
-      <button onClick={() => { setOpen(true); setErr(null); }}>Admin login</button>
+      <button className="adminbtn" onClick={() => { setOpen(true); setErr(null); }}>Admin login</button>
       {open && (
         <div className="modal-wrap" onClick={() => setOpen(false)}>
           <form className="modal card" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
@@ -55,13 +55,13 @@ function AdminButton() {
             <p className="mute small">
               Log in to use TRACE-internal controls (hold / report an account or transaction for
               review). These are recorded flags in TRACE only — they do not stop or freeze any
-              real bank transfer. Browsing, accounts and investigations need no login.
+              real bank transfer. Browsing, accounts and cases need no login.
             </p>
             <label>Username<input value={user} onChange={(e) => setUser(e.target.value)} autoComplete="username" required /></label>
             <label>Password<input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="current-password" required /></label>
             {err && <p className="err small">{err}</p>}
             <div className="row">
-              <button className="btn" type="submit" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
+              <button className="btn-primary" type="submit" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
               <button type="button" onClick={() => setOpen(false)}>Cancel</button>
             </div>
             <p className="mute small">Local dev default (unless configured on the server): admin / admin123</p>
@@ -72,31 +72,48 @@ function AdminButton() {
   );
 }
 
-export default function Header() {
+export default function Sidebar() {
   const path = usePathname();
-  const { analyses, current, select, loading, error } = useAnalysis();
-  const navOn = (href: string) => path === href || (href !== "/" && path.startsWith(href));
+  const { analyses, current, select, loading, error, reload } = useAnalysis();
+  const navOn = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
-    <header className="hdr">
-      <Link href="/" className="brand">TRACE</Link>
+    <aside className="navside">
+      <Link href="/" className="brandmark" title="TRACE — review queue">
+        <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
+          <polyline points="3,17 10,7 16,13 24.5,5.5" fill="none" stroke="#0f766e" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="24.5" cy="5.5" r="3" fill="#b02a2e" />
+        </svg>
+        <span className="t">TRACE</span>
+      </Link>
       <nav>
         {NAV.map((n) => (
-          <Link key={n.href} href={n.href} className={navOn(n.href) ? "on" : ""}>
-            {n.label}
+          <Link key={n.href} href={n.href} className={`navlink${navOn(n.href) ? " on" : ""}`}>
+            <span className="t">{n.label}</span>
           </Link>
         ))}
       </nav>
       <div className="grow" />
-      {error ? <span className="err">API unreachable</span> : null}
-      <select value={current?.analysis_id ?? ""} onChange={(e) => select(e.target.value)} disabled={loading || !analyses.length}>
-        {!analyses.length && <option value="">{loading ? "loading…" : "no analyses"}</option>}
-        {analyses.map((a) => (
-          <option key={a.analysis_id} value={a.analysis_id}>
-            {label(a)}
-          </option>
-        ))}
-      </select>
+      {error ? (
+        <button className="err small" style={{ border: 0, background: "none", padding: "6px 2px", textAlign: "left" }}
+          onClick={reload} title={`${error} — click to retry`}>
+          API unreachable — retry
+        </button>
+      ) : null}
+      <div className="analysisbox">
+        <label>
+          <span>Analysis</span>
+          <select value={current?.analysis_id ?? ""} onChange={(e) => select(e.target.value)} disabled={loading || !analyses.length} title={current ? label(current) : undefined}>
+            {!analyses.length && <option value="">{loading ? "loading…" : "no analyses"}</option>}
+            {analyses.map((a) => (
+              <option key={a.analysis_id} value={a.analysis_id}>
+                {label(a)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <AdminButton />
-    </header>
+      <p className="sidefoot">Scores rank accounts for review; they do not show wrongdoing.</p>
+    </aside>
   );
 }

@@ -23,8 +23,8 @@ export default function Investigations() {
 
   return (
     <main className="page">
-      <h1>Investigation Workspace</h1>
-      <p className="mute">Cases opened from detected networks. Open one to review the evidence report, timeline and analyst notes.</p>
+      <h1>Cases</h1>
+      <p className="mute">Cases opened from detected networks. Open one to review the evidence, timeline and analyst notes.</p>
       <div className="row">
         <label className="mute small">Status{" "}
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -35,7 +35,7 @@ export default function Investigations() {
       </div>
       {error && <p className="err">{error}</p>}
       {loading ? <p className="mute">Loading cases…</p> : !cases.length ? (
-        <p className="mute">No cases yet. Open one from a network in the <Link className="lnk" href="/explorer">Network Explorer</Link> (“Open case + report”).</p>
+        <p className="mute">No cases yet. Open one from a network in <Link className="lnk" href="/explorer">Networks</Link>.</p>
       ) : (
         <table>
           <thead><tr><th>Case</th><th>Network</th><th>Status</th><th>Opened</th><th>Analysis</th></tr></thead>

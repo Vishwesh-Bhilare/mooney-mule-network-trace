@@ -28,13 +28,13 @@ export default function AccountsLanding() {
 
   return (
     <main className="page">
-      <h1>Account Intelligence</h1>
+      <h1>Accounts</h1>
       <p className="mute">
         Risk breakdown, evidence and transaction history for one account in the selected analysis
         {!current ? " — select an analysis first." : <> (<code>{current.analysis_id}</code>).</>}
       </p>
       <form className="row" onSubmit={go}>
-        <input placeholder="Account ID, e.g. ACC01935" value={term} onChange={(e) => setTerm(e.target.value)} style={{ minWidth: 260 }} />
+        <input placeholder="Account ID" value={term} onChange={(e) => setTerm(e.target.value)} style={{ minWidth: 260 }} />
         <button className="btn" type="submit" disabled={!term.trim()}>Open account</button>
       </form>
       {err && <p className="err">{err}</p>}

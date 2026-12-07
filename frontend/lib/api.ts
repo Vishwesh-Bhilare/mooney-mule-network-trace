@@ -33,7 +33,7 @@ export type Overview = {
   high_priority_accounts: number; review_accounts: number;
   thresholds: { high_priority: number; review: number };
   risk_histogram: { range: string; accounts: number }[];
-  top_networks: { network_id: string; size: number; risk: number; coordination: number | null }[];
+  top_networks: { network_id: string; size: number; risk: number; coordination: number | null; internal_volume: number | null; internal_transfers: number; active_days: { date: string; count: number }[] }[];
   top_accounts: { account_id: string; risk: number }[];
   daily_activity: { date: string; transactions: number; volume: number }[];
   note: string;
@@ -43,13 +43,16 @@ export type NetworkSummary = {
   coordination: number; internal_volume: number; member_count: number;
 };
 export type AccountCard = {
-  account_id: string; risk: number;
+  account_id: string; risk: number; network_id?: string | null;
+  weights?: Record<"Sg" | "Sb" | "St" | "Sf", number>;
   components: Record<"Sg" | "Sb" | "St" | "Sf", { score: number; weighted: number }>;
   factors: string[]; chain_evidence_tx_ids: string[]; cycle_evidence_tx_ids: string[]; community: number | null;
 };
 export type NetworkDetail = Omit<NetworkSummary, "member_count"> & {
   accounts: AccountCard[];
   edges: { source: string; target: string; count: number; amount: number; transaction_ids: string[] }[];
+  transfers: { transaction_id: string; source: string; destination: string; amount: number; timestamp: string }[];
+  transfers_truncated: boolean;
   caveat: string;
 };
 export type Neighbor = { account: string; risk: number | null; transfers: number; amount: number };
@@ -85,7 +88,17 @@ export type PathHit = {
 export type PathsResp = { note: string; paths: PathHit[] };
 
 const q = encodeURIComponent;
+async function uploadFile(file: File): Promise<{ dataset_id: string }> {
+  const fd = new FormData();
+  fd.append("file", file);
+  const r = await fetch(`${API}/api/data/upload`, { method: "POST", body: fd });
+  return parse<{ dataset_id: string }>(r);
+}
+
 export const api = {
+  upload: uploadFile,
+  runAnalysis: (dataset_id: string) =>
+    post<{ analysis_id: string; dataset_id: string; networks: number }>("/api/analysis/run", { dataset_id }),
   analyses: () => get<AnalysisRow[]>("/api/analyses?limit=50"),
   overview: (aid: string) => get<Overview>(`/api/overview?analysis_id=${q(aid)}`),
   networks: (aid: string) => get<NetworkSummary[]>(`/api/networks?analysis_id=${q(aid)}`),
