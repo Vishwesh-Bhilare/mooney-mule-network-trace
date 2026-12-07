@@ -153,3 +153,15 @@ input,textarea{background:#fff;color:var(--text);border:1px solid #ccd4cf;border
 .pairline{border-top:2px solid #14565e;position:relative;text-align:center}
 .pairline span{position:relative;top:7px;color:var(--red);font-weight:700;font-size:13px;background:#fff;padding:0 6px}
 .case-row{cursor:pointer}
+
+/* ---- model evaluation ---- */
+.mcell{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.mbar2{display:inline-block;width:64px;height:6px;background:#e8ecea;border-radius:3px;overflow:hidden}
+.mbar2>i{display:block;height:100%;background:#8fb5b3}
+td.best{font-weight:700;color:var(--primary)}
+td.best .mbar2>i{background:var(--primary)}
+tr.abl td:first-child{padding-left:22px;color:var(--mute)}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:10px 0 14px}
+.tile{background:#f8faf9;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tile .k{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.tile .v{font-size:22px;font-weight:700}

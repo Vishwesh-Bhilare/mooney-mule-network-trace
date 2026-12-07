@@ -169,6 +169,16 @@ Also in the Explorer: *Trace path from here* (click a second account; shortest t
 
 ---
 
+## Model Evaluation screen (2026-12-07)
+
+- [x] `GET /api/evaluation` (lists `experiments/results*.json`) and `GET /api/evaluation/{name}` (computed results + caveats) in `backend/app/api/evaluation.py`. Read-only: only `results*.json` inside `experiments/` can be requested, NaN/inf are served as null, and numbers are never recomputed or edited.
+- [x] `/evaluation` page: algorithm comparison (PR-AUC, precision, recall, F1, false-positive rate at the fixed alert budget, best per column highlighted), network-level metrics (ring recall, mean best Jaccard, networks detected, purity), per-ring coverage and the "read before quoting" caveats (dataset-specific for synthetic vs AMLSim).
+- [x] Tests: `tests/api/test_evaluation.py`.
+
+Not built: re-running the evaluation from the UI (use `./run.sh eval`) and confidence intervals (needs multi-seed evaluation).
+
+---
+
 ## What is explicitly NOT done yet
 
 See `whattodo.md`. Highlights: finishing the `main.py` split (api/schemas), Alembic migrations, Next.js UI, network evolution, behaviour fingerprinting, LLM investigation assistant, automated test suite/CI, multi-seed evaluation, XGBoost/GNN experiments.

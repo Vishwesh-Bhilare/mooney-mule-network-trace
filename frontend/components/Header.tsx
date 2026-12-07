@@ -11,6 +11,7 @@ const NAV = [
   { href: "/explorer", label: "Networks" },
   { href: "/accounts", label: "Accounts" },
   { href: "/investigations", label: "Cases" },
+  { href: "/evaluation", label: "Evaluation" },
 ];
 const label = (a: AnalysisRow) =>
   `${a.analysis_id} · ${a.filename ?? "dataset"} · ${a.networks} networks · ${(a.created_at ?? "").slice(0, 16).replace("T", " ")}`;

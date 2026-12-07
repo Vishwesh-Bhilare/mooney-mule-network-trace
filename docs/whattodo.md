@@ -25,7 +25,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 - [x] **Account Intelligence**: `/accounts` (lookup + top alerts) and `/accounts/[accountId]` (risk breakdown, factors, chain/cycle evidence, volume totals, transaction history via `GET /api/accounts/{id}/transactions`). Connected accounts remain in the Explorer's expand/graph views.
 - [x] **Investigation Workspace**: `/investigations` (case list + status filter) and `/investigations/[caseId]` (status/notes editing, network summary, accounts, internal edges, chain/cycle evidence, timeline, report JSON/.md downloads).
 - [x] **Admin login + TRACE-internal controls**: optional (never required to browse); top-right “Admin login” in the header, env-configured user (`ADMIN_USERNAME`/`ADMIN_PASSWORD`, dev default `admin`/`admin123`), HMAC bearer tokens. Admins can hold/release/report-as-risk an account or hold a specific transaction (`/api/admin/*`, `account_controls` table + audit log). These are recorded flags inside TRACE only — TRACE never stops/freezes real bank transfers (analyst-support rule).
-- [ ] **Model Evaluation**: precision, recall, PR-AUC, network recall, algorithm comparison (all values from computed results only).
+- [x] **Model Evaluation**: `/evaluation` page (algorithm comparison, network-level metrics, per-ring coverage, caveats) served read-only from `experiments/results*.json` via `GET /api/evaluation[/{name}]`; values are shown exactly as computed. Re-run with `./run.sh eval`.
 
 ---
 
@@ -73,7 +73,7 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 
 ## P2 — Engineering quality
 
-- [~] Automated tests: ingestion validation, graph signals, chain/path detection, behaviour, TAMR fusion/grouping, pipeline, evaluation, generator, AMLSim adapter done (`tests/unit`, 138 passed); admin login/controls + account transactions API tests done (`tests/api`, SQLite). Still open: remaining API endpoints, `/api/graph/*` (needs a Neo4j fixture), cases lifecycle + report.
+- [~] Automated tests: ingestion validation, graph signals, chain/path detection, behaviour, TAMR fusion/grouping, pipeline, evaluation, generator, AMLSim adapter done (`tests/unit`, 138 passed); admin login/controls, account transactions and evaluation endpoint API tests done (`tests/api`, SQLite). Still open: remaining API endpoints, `/api/graph/*` (needs a Neo4j fixture), cases lifecycle + report.
 - [ ] Automated regression tests for what is currently only manually verified: PostgreSQL persistence (upload/analysis rows land in DB), DB-down in-memory fallback (`/api/health` + upload still works), and restart survival (clear caches → old `analysis_id`/`dataset_id` still resolve from PostgreSQL).
 - [ ] (Optional) In-app database browser page (e.g. `/db` viewer): today the DB is inspected via the Supabase Dashboard Table Editor, psql over the pooler `DATABASE_URL` (`\d`, SQL queries), or a GUI client using the Supabase connection details from `.env`; there is no DB page in the TRACE UI.
 - [ ] CI pipeline (lint + tests + eval smoke).
@@ -96,8 +96,6 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 
 ## Demo-critical order (recommended)
 
-1. Account Intelligence screen (reuse `/api/accounts/{id}`) and the Investigation Workspace; Explorer time filters later.
-2. Investigation Workspace (cases, paths, evidence timeline, notes) + Model Evaluation screens.
-3. Multi-seed evaluation with CIs (protects every number on the slides).
-4. One differentiator demonstrably working end-to-end (evolution or fingerprinting).
-5. Hardening: Alembic migrations, finish the `main.py` split, tests/CI, persistence speed (deferred).
+1. Multi-seed evaluation with confidence intervals (protects every number on the slides; the Evaluation screen already renders `results*.json`, so intervals can be added to it directly).
+2. One differentiator demonstrably working end-to-end (evolution or fingerprinting).
+3. Hardening: Alembic migrations, finish the `main.py` split, tests/CI, persistence speed (deferred), Explorer time filters.

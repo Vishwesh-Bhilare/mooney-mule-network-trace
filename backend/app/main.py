@@ -27,6 +27,7 @@ from backend.app.api.cases import router as cases_router
 from backend.app.api.overview import router as overview_router
 from backend.app.api.admin import router as admin_router
 from backend.app.api.accounts import router as accounts_router
+from backend.app.api.evaluation import router as evaluation_router
 from backend.app.services import persistence
 from intelligence.ingestion.loader import ValidationError, normalise
 from intelligence.pipeline import run as run_pipeline
@@ -44,6 +45,7 @@ app.include_router(cases_router)
 app.include_router(overview_router)
 app.include_router(admin_router)
 app.include_router(accounts_router)
+app.include_router(evaluation_router)
 app.add_middleware(CORSMiddleware, allow_methods=["*"], allow_headers=["*"],
                    allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if o.strip()])
 

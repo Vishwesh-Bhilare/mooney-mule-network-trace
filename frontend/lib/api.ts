@@ -131,3 +131,29 @@ export const api = {
   holdTransaction: (token: string, aid: string, tx: string, reason?: string) =>
     authPost<ControlRow>(`/api/admin/transactions/${q(tx)}/hold`, { analysis_id: aid, reason: reason || null }, token),
 };
+
+/* ---- model evaluation (read-only view of experiments/results*.json) ---- */
+export type EvalMetrics = {
+  pr_auc: number | null; "precision@budget": number | null; "recall@budget": number | null;
+  "f1@budget": number | null; "fpr@budget": number | null;
+  flagged: number | null; tp: number | null; fp: number | null;
+};
+export type EvalRing = { best_jaccard: number | null; coverage: number | null; network: string | null };
+export type EvalRun = { name: string; label: string; modified: string | null; data: string | null };
+export type EvalResult = {
+  name: string; label: string; modified: string | null; caveats: string[];
+  results: {
+    data?: string;
+    n_accounts?: number; n_planted_mules?: number; alert_budget?: number; pipeline_seconds?: number;
+    chain_params?: Record<string, number> | string; pt_window_s?: number;
+    account_level: Record<string, EvalMetrics>;
+    network_level?: {
+      "network_recall@50%coverage": number | null; mean_best_jaccard: number | null;
+      n_networks: number | null; mean_network_purity: number | null; per_ring: Record<string, EvalRing>;
+    };
+  };
+};
+export const evalApi = {
+  runs: () => get<{ runs: EvalRun[] }>("/api/evaluation").then((r) => r.runs),
+  run: (name: string) => get<EvalResult>(`/api/evaluation/${encodeURIComponent(name)}`),
+};

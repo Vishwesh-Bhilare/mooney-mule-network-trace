@@ -198,6 +198,7 @@ All routes are under `/api`; most take `analysis_id` as a query parameter. Analy
 | GET `/api/graph/accounts/{id}/neighbors`, `/expand` | done | in/out counterparties; 1-3 hop expansion |
 | GET `/api/graph/paths`, `/cycles` | done | time-ordered path search (≤5 hops) and cycles via Cypher (cycles deduplicated per account set) |
 | GET `/api/analyses`, `/api/overview` | done | list analyses; Overview stats computed in SQL from PostgreSQL |
+| GET `/api/evaluation`, `/api/evaluation/{name}` | done | read-only view of `experiments/results*.json` (Model Evaluation screen) |
 | POST `/api/cases`, GET `/api/cases`, GET/PATCH `/api/cases/{id}` | done | cases on `investigations`; audited |
 | GET `/api/cases/{id}/report` | done | evidence report from PostgreSQL, JSON or `?format=md` |
 

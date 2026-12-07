@@ -188,6 +188,7 @@ All routes live under `/api`. Interactive docs: `/docs`. Most routes take `analy
 | GET | `/api/alerts` | Ranked alerts |
 | GET | `/api/graph/*` | Neo4j-backed graph queries (`dataset_id`): alerts, networks, neighbours, expand, paths, cycles |
 | GET | `/api/analyses`, `/api/overview` | List analyses; Overview stats (counts, risk histogram, daily activity, top networks) |
+| GET | `/api/evaluation[/{name}]` | Model evaluation results from `experiments/results*.json` (read-only) |
 | POST/GET/PATCH | `/api/cases[/{id}]` | Create, list, update investigation cases |
 | GET | `/api/cases/{id}/report` | Evidence report (JSON, or `?format=md`) |
 
