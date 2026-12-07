@@ -261,8 +261,13 @@ function LayeredMap({ detail, selected, onSelect }: {
           if (!s || !d) return null;
           const back = d.col <= s.col;
           const x1 = s.x + NW, y1 = s.y + NH / 2, x2 = d.x, y2 = d.y + NH / 2;
+          // Intra-column (cycle) edges loop out to the right of the cards
+          // instead of crossing neighbouring columns.
+          const path = d.col === s.col
+            ? `M${x1} ${y1} C${x1 + 44} ${y1}, ${x2 + NW + 44} ${y2}, ${x2 + NW} ${y2}`
+            : `M${x1} ${y1} C${x1 + 56} ${y1}, ${x2 - 56} ${y2}, ${x2} ${y2}`;
           return (
-            <path key={`${e.source}>${e.target}`} d={`M${x1} ${y1} C${x1 + 56} ${y1}, ${x2 - 56} ${y2}, ${x2} ${y2}`}
+            <path key={`${e.source}>${e.target}`} d={path}
               fill="none" stroke={back ? "#c0454f" : "#9db8bc"} strokeWidth={1 + 6 * Math.sqrt(e.amount / maxAmt)}
               strokeDasharray={back ? "5 4" : undefined} opacity={back ? 0.85 : 0.55} />
           );
@@ -326,12 +331,9 @@ export default function Explorer() {
         edges: d.edges.map((e) => edgeOf(e.source, e.target, e.count, e.amount, true)),
       });
       setSel(d.accounts[0]?.account_id ?? null);
-      const txCount = d.transfers?.length ?? 0;
-      // Default view by layout fit, not fixed count thresholds: the trail at
-      // minimum column width must fit beside the account panel.
-      const avail = (document.querySelector(".expage")?.clientWidth ?? 1100) - 420;
-      const trailW = 150 + txCount * 46 + 16;
-      setView(trailW <= avail && d.accounts.length <= 14 ? "trail" : "map");
+      // Default view by lane readability: few accounts -> Money trail (it
+      // scrolls horizontally at natural size); many accounts -> layered map.
+      setView(d.accounts.length <= 10 ? "trail" : "map");
     } catch (e) {
       setError(msg(e));
     } finally {

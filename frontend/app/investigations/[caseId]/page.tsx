@@ -84,7 +84,7 @@ export default function InvestigationDetail({ params }: { params: Promise<{ case
           <section className="card">
             <h2>Summary</h2>
             <p style={{ fontSize: 16, lineHeight: 1.55, margin: "6px 0 10px" }}>
-              Between {fmtDay(firstDay)} and {fmtDay(lastDay)}, these {n.size} accounts made {internalCount} transfers
+              Between {fmtDay(n.first_tx ?? firstDay)} and {fmtDay(n.last_tx ?? lastDay)}, these {n.size} accounts made {internalCount} transfers
               to each other worth {inr(n.internal_volume ?? 0)}.{" "}
               {n.coordination !== null ? `${Math.round(n.coordination)}% of their outgoing money stayed inside the group.` : ""}
             </p>

@@ -14,7 +14,7 @@
   "min_amount": 2000
  },
  "pt_window_s": 43200,
- "pipeline_seconds": 1.62,
+ "pipeline_seconds": 1.6,
  "account_level": {
   "E1 rule-based baseline": {
    "pr_auc": 0.08508324001493095,

@@ -63,7 +63,7 @@ export type CaseRow = {
 };
 export type CaseReport = {
   case: CaseRow; generated_at: string; dataset_id: string;
-  network: { network_id: string; size: number; risk: number | null; mean_risk: number | null; p90_risk: number | null; coordination: number | null; internal_volume: number | null };
+  network: { network_id: string; size: number; risk: number | null; mean_risk: number | null; p90_risk: number | null; coordination: number | null; internal_volume: number | null; first_tx?: string | null; last_tx?: string | null };
   accounts: { account_id: string; risk: number | null; components: Record<string, { score: number | null; weighted: number | null }>; factors: string[]; ev_depth: number | null; in_temporal_cycle: boolean | null; inflow: number | null; outflow: number | null }[];
   internal_edges: { source: string; target: string; count: number; amount: number }[];
   evidence: { chains: { accounts: string[]; hops: number; transaction_ids: string[] }[]; cycles: { accounts: string[]; hops: number; transaction_ids: string[] }[] };
