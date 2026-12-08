@@ -14,7 +14,7 @@ const NAV = [
   { href: "/investigations", label: "Cases" },
   { href: "/admin", label: "Admin queue" },
   { href: "/simulate", label: "Simulator" },
-  { href: "/evaluation", label: "Evaluation" },
+  { href: "/business", label: "Business model" },
 ];
 const label = (a: AnalysisRow) =>
   `${a.analysis_id} · ${a.filename ?? "dataset"} · ${a.networks} networks · ${(a.created_at ?? "").slice(0, 16).replace("T", " ")}`;
@@ -80,7 +80,10 @@ function AdminButton() {
 
 export default function Sidebar() {
   const path = usePathname();
+  const { admin } = useAdmin();
   const { analyses, current, select, loading, error, reload } = useAnalysis();
+  // The admin queue is only shown to logged-in admins.
+  const nav = NAV.filter((n) => n.href !== "/admin" || admin);
   const navOn = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
     <aside className="navside">
@@ -92,7 +95,7 @@ export default function Sidebar() {
         <span className="t">TRACE</span>
       </Link>
       <nav>
-        {NAV.map((n) => (
+        {nav.map((n) => (
           <Link key={n.href} href={n.href} className={`navlink${navOn(n.href) ? " on" : ""}`}>
             <span className="t">{n.label}</span>
           </Link>
