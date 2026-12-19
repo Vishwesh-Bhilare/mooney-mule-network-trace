@@ -245,3 +245,22 @@ See `docs/route-tracking.md`.
 ## What is explicitly NOT done yet
 
 See `whattodo.md`. Highlights: committing the §15–§18 working-tree batch; finishing the `main.py` split (upload/analysis/networks/paths/alerts/health + route endpoints still there); Alembic migrations (12 tables still created with `create_all`); Explorer time filters; presenting multi-seed intervals on the Evaluation screen; network evolution/snapshots, behavioural fingerprinting, evidence-first LLM assistant; chronological split, fan-in/convergence grouping + seed-gate rework for AMLSim; LOF/XGBoost/GNN experiments; CI pipeline.
+
+## 19. Masking line + two-mode business model (2026-12-19)
+
+See `docs/masking-line.md`.
+
+- [x] `business_model/plans.py`: routing rule (strictly more than 500,000 tx/month → API, else masked report), report price bands (S/M/L), annual plan, indicative API pricing, Indian-grouped ₹ formatting. Only the masked-report mode is marked implemented.
+- [x] `masking_line/`: `tokens.py` (shared token format), `vault.py` (encrypted real↔token mapping), `masker.py` (allowlist, tokenise, free-text guard, hard leak check), `unmasker.py`, `report.py`, `analysis_side.py` (refuses unmasked input, never imports the vault), `jobs.py`, `cli.py`, `demo.py`.
+- [x] `python -m masking_line mask|analyse|unmask|plans|demo`. Measured: 499,000 rows masks in 9 s, analyses in 53 s.
+- [x] Pitch page `/business` rewritten around the two modes, the masking line and the masked-report pricing.
+- [x] Tests: `tests/unit/test_masking_line.py` (39). Unit suite: 200 passed. API tests not run in this environment.
+- [ ] Known: masked and raw runs agree on network membership up to borderline accounts (see limits in the doc).
+
+## 20. Masking line: UI + API, demo-ready (2026-12-19)
+
+- [x] `backend/app/api/masking.py`: `/api/masking` (config, plans, jobs, TRACE-side analyse/report, demo bank-side mask/sample/unmask). TRACE-side endpoints never read the vault (tested by deleting the bank folder). `TRACE_BANK_DEMO=0` disables the bank side.
+- [x] `/masking` page: mode calculator, three-step flow (bank masks, TRACE analyses, bank un-masks), before/after preview, jobs list; masked analysis can be opened in the normal review queue. Sidebar link added.
+- [x] `masking_line.jobs.unmask_report` (in-memory), timestamps in reports formatted without nanoseconds, `./run.sh masking-demo`, `.env.example` entries.
+- [x] Tests: `tests/api/test_masking_api.py` (24). Full suite: 273 passed. `next build` compiles `/masking` and `/business`.
+- [ ] Not verified here: saving the masked analysis to Supabase PostgreSQL (tested with persistence mocked; sandbox had no database).

@@ -164,6 +164,18 @@ Every node is a bank account (not necessarily the scammer's — mules are usuall
 
 Pick a total amount **X** (slider, ₹1,000–₹50 lakh) and how it travels — **directly** origin→destination, **layered** through intermediary accounts, **gathered** from several accounts into one collector then forwarded, **split and recombined**, or **branching out like a tree** through many intermediaries (routes are not compulsory straight lines). Set hop delay (15min–48h), per-hop retention % and repetitions; press play to animate the funds with live balances. The generated transfers are scored by the same chain (6h) and pass-through (12h) detectors as live data, producing a money-mule path prediction (0–100, Low / Needs review / High priority) with component breakdown and factors. Delays beyond 6h visibly break chain linkage — see [`docs/simulation.md`](docs/simulation.md).
 
+### Masking line (`/masking`) — bank data stays masked
+
+Banks cannot share transaction records, so below 5,00,000 transactions a month a bank masks its own export (account numbers and
+transaction IDs become random tokens, mapping kept in an encrypted vault at the bank), TRACE analyses only the tokens, and the bank
+un-masks the returned report. Details, limits and pricing: [`docs/masking-line.md`](docs/masking-line.md).
+
+```bash
+./run.sh masking-demo                 # whole round trip in the terminal, synthetic data, no database needed
+./run.sh api                          # then, in the UI: Masking line -> "Use a sample bank export"
+python -m masking_line mask|analyse|unmask|plans|demo     # the bank-side / TRACE-side command-line tool
+```
+
 ### Demo flow
 
 1. Start the API and open http://localhost:8000
@@ -283,6 +295,7 @@ Full numbers are in `experiments/results.json` (AMLSim run: `experiments/results
 | [`docs/architecture.md`](docs/architecture.md) | System design, data model, pipeline, API, decisions |
 | [`docs/algorithms.md`](docs/algorithms.md) | Every algorithm in detail: theory, exact implementation, parameters, limitations |
 | [`docs/context.md`](docs/context.md) | Team handoff: product direction, rules, decisions log |
+| [`docs/masking-line.md`](docs/masking-line.md) | Masking line, two-mode business model, pricing, limits |
 | [`docs/workdone.md`](docs/workdone.md) | Completed milestones |
 | [`docs/whattodo.md`](docs/whattodo.md) | Prioritised backlog |
 

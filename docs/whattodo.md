@@ -111,3 +111,15 @@ Legend: **P0** = blocks the MVP demo / product story · **P1** = core product ·
 1. Commit the 2026-12-08 working-tree batch so the documented features (admin complaints, simulator, route tracker) are in git history; then chronological split + AMLSim fan-in grouping / seed-gate rework (protects the numbers on real-ish data, not just synthetic).
 2. One differentiator demonstrably working end-to-end (evolution or fingerprinting) — route-tracker upstream/downstream expansion exists, but graph snapshots / fingerprinting over time are not built yet.
 3. Hardening: Alembic migrations, finish the `main.py` split, tests/CI, persistence speed (deferred), Explorer time filters, present multi-seed intervals on `/evaluation`.
+
+---
+
+## Masking line / two-mode business model (added 2026-12-19)
+
+- [x] Masked-report mode: masking line, TRACE-side analysis, bank-side un-masking (`docs/masking-line.md`).
+- [ ] Make Sg (betweenness sampling) and Sb (Isolation Forest) independent of account label order, so masked and raw runs agree exactly.
+- [ ] Support multi-slice jobs with one vault (consistent tokens across weekly slices of one month).
+- [ ] Package the masking tool as a standalone bank-side download (it needs only pandas + cryptography).
+- [ ] Mode 1: API keys, per-analyst seats, metering against the 500,000 tx/month threshold.
+- [ ] Legal / RBI / data-protection review of the pseudonymisation approach before any real deployment.
+- [ ] Verify "Open in the review queue" against the real Supabase database on a 40k-row masked job (persistence is slow; the page polls).

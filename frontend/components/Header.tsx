@@ -14,6 +14,7 @@ const NAV = [
   { href: "/investigations", label: "Cases" },
   { href: "/admin", label: "Admin queue" },
   { href: "/simulate", label: "Simulator" },
+  { href: "/masking", label: "Masking line" },
   { href: "/business", label: "Business model" },
 ];
 const label = (a: AnalysisRow) =>
