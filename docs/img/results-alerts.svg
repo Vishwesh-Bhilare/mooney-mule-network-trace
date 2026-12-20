@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="481.793437pt" height="255.40732pt" viewBox="0 0 481.793437 255.40732" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 255.40732 
+L 481.793437 255.40732 
+L 481.793437 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 28.193438 221.902125 
+L 474.593437 221.902125 
+L 474.593437 22.318125 
+L 28.193438 22.318125 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 48.484347 221.902125 
+L 87.757074 221.902125 
+L 87.757074 180.322125 
+L 48.484347 180.322125 
+z
+" clip-path="url(#p882c900888)" style="fill: #0f766e"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 157.575256 221.902125 
+L 196.847983 221.902125 
+L 196.847983 221.902125 
+L 157.575256 221.902125 
+z
+" clip-path="url(#p882c900888)" style="fill: #0f766e"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 266.666165 221.902125 
+L 305.938892 221.902125 
+L 305.938892 79.342125 
+L 266.666165 79.342125 
+z
+" clip-path="url(#p882c900888)" style="fill: #0f766e"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 375.757074 221.902125 
+L 415.029801 221.902125 
+L 415.029801 55.582125 
+L 375.757074 55.582125 
+z
+" clip-path="url(#p882c900888)" style="fill: #0f766e"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 87.757074 221.902125 
+L 127.029801 221.902125 
+L 127.029801 178.133704 
+L 87.757074 178.133704 
+z
+" clip-path="url(#p882c900888)" style="fill: #cbd5dc"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 196.847983 221.902125 
+L 236.12071 221.902125 
+L 236.12071 221.902125 
+L 196.847983 221.902125 
+z
+" clip-path="url(#p882c900888)" style="fill: #cbd5dc"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 305.938892 221.902125 
+L 345.211619 221.902125 
+L 345.211619 71.838967 
+L 305.938892 71.838967 
+z
+" clip-path="url(#p882c900888)" style="fill: #cbd5dc"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 415.029801 221.902125 
+L 454.302528 221.902125 
+L 454.302528 46.828441 
+L 415.029801 46.828441 
+z
+" clip-path="url(#p882c900888)" style="fill: #cbd5dc"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1f2933" x="87.757074" y="232.620641" transform="rotate(-0 87.757074 232.620641)">Rule-based baseline</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #1f2933" transform="translate(161.187358 233.571568)">Behaviour only</text>
+      <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #1f2933" transform="translate(156.944272 244.974166)">(Isolation Forest)</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1f2933" x="305.938892" y="232.620641" transform="rotate(-0 305.938892 232.620641)">Graph structure only</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #1f2933" transform="translate(399.535895 233.570826)">TRACE</text>
+      <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #1f2933" transform="translate(376.687653 244.973424)">(all four signals)</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_5"/>
+     <g id="text_5">
+      <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #1f2933" x="24.693438" y="226.080836" transform="rotate(-0 24.693438 226.080836)">0.0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_6"/>
+     <g id="text_6">
+      <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #1f2933" x="24.693438" y="190.440836" transform="rotate(-0 24.693438 190.440836)">0.2</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_7"/>
+     <g id="text_7">
+      <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #1f2933" x="24.693438" y="154.800836" transform="rotate(-0 24.693438 154.800836)">0.4</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_8"/>
+     <g id="text_8">
+      <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #1f2933" x="24.693438" y="119.160836" transform="rotate(-0 24.693438 119.160836)">0.6</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_9"/>
+     <g id="text_9">
+      <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #1f2933" x="24.693438" y="83.520836" transform="rotate(-0 24.693438 83.520836)">0.8</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_10"/>
+     <g id="text_10">
+      <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #1f2933" x="24.693438" y="47.880836" transform="rotate(-0 24.693438 47.880836)">1.0</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_11">
+    <path d="M 28.193438 221.902125 
+L 28.193438 22.318125 
+" style="fill: none; stroke: #cbd5dc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 28.193438 221.902125 
+L 474.593437 221.902125 
+" style="fill: none; stroke: #cbd5dc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1f2933" x="68.12071" y="177.649125" transform="rotate(-0 68.12071 177.649125)">0.23</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1f2933" x="177.211619" y="219.229125" transform="rotate(-0 177.211619 219.229125)">0.00</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1f2933" x="286.302528" y="76.669125" transform="rotate(-0 286.302528 76.669125)">0.80</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1f2933" x="395.393438" y="52.909125" transform="rotate(-0 395.393438 52.909125)">0.93</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1f2933" x="107.393438" y="175.460704" transform="rotate(-0 107.393438 175.460704)">0.25</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1f2933" x="216.484347" y="219.229125" transform="rotate(-0 216.484347 219.229125)">0.00</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1f2933" x="325.575256" y="69.165967" transform="rotate(-0 325.575256 69.165967)">0.84</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1f2933" x="434.666165" y="44.155441" transform="rotate(-0 434.666165 44.155441)">0.98</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1f2933" x="28.193438" y="16.318125" transform="rotate(-0 28.193438 16.318125)">What the top 3% of accounts by score actually catch</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_13">
+     <path d="M 38.093438 46.563926 
+L 60.093438 46.563926 
+L 60.093438 38.863926 
+L 38.093438 38.863926 
+z
+" style="fill: #0f766e"/>
+    </g>
+    <g id="text_20">
+     <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1f2933" x="68.893438" y="46.563926" transform="rotate(-0 68.893438 46.563926)">Precision</text>
+    </g>
+    <g id="patch_14">
+     <path d="M 139.974063 46.563926 
+L 161.974063 46.563926 
+L 161.974063 38.863926 
+L 139.974063 38.863926 
+z
+" style="fill: #cbd5dc"/>
+    </g>
+    <g id="text_21">
+     <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1f2933" x="170.774063" y="46.563926" transform="rotate(-0 170.774063 46.563926)">Recall</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p882c900888">
+   <rect x="28.193438" y="22.318125" width="446.4" height="199.584"/>
+  </clipPath>
+ </defs>
+</svg>
